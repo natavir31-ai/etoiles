@@ -51,9 +51,10 @@ header{background:var(--coral);color:#fff;padding-top:max(14px,env(safe-area-ins
 <header>
  <div class="wrap">
   <div class="top">
-   <h1><span data-t="title">Les missions de</span> <span id="kname">ma championne</span></h1>
+   <h1><span data-t="title">Les missions de</span> <span id="kav"></span> <span id="kname">ma championne</span></h1>
    <button class="pill" id="lang" type="button">עברית</button>
    <button class="pill" id="lock" type="button">🔒 <span data-t="parent">Papa</span></button>
+   <button class="pill" id="who" type="button" aria-label="Profils">👥</button>
   </div>
   <div class="hero">
    <svg id="jar" viewBox="0 0 160 210" role="img" aria-label="Bocal à étoiles">
@@ -88,6 +89,7 @@ main{padding-top:18px;padding-bottom:max(60px,calc(env(safe-area-inset-bottom,0p
  <button type="button" role="tab" data-tab="rules" aria-selected="false" data-t="setT" id="tabSet" hidden>Réglages</button>
 </div></nav>
 
+<div class="wrap kbar" id="kbar" hidden></div>
 <main class="wrap">
 <p class="note" id="status">Un instant…</p>
 
@@ -192,24 +194,48 @@ main{padding-top:18px;padding-bottom:max(60px,calc(env(safe-area-inset-bottom,0p
 .mg li span{flex:1}
 .mg input{width:76px;font-size:16px;min-height:40px;border-radius:10px;border:2px solid var(--line);background:var(--bg);padding:0 8px}
 .mg button{width:40px;min-height:40px;border-radius:10px;background:var(--bg);border:2px solid var(--line);font-weight:700}
+.kbar{display:flex;gap:8px;flex-wrap:wrap;padding-top:12px}
+.kbar button{border-radius:999px;padding:0 14px;background:var(--soft);border:2px solid var(--line);font-weight:700}
+.kbar button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.acc{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:0 14px;margin-top:12px}
+.acc summary{min-height:52px;display:flex;align-items:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:19px;cursor:pointer;list-style:none}
+.acc summary::after{content:'▾';margin-inline-start:auto;transition:transform .2s}
+.acc[open] summary::after{transform:rotate(180deg)}
+.acc summary::-webkit-details-marker{display:none}
+.acc[open]{padding-bottom:14px}
+.emo{width:56px;min-height:44px;font-size:26px;border-radius:12px;border:2px solid var(--line);background:var(--bg);flex:none}
+.eg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-height:50vh;overflow:auto}
+.eg button{font-size:28px;min-height:48px;border-radius:12px;background:var(--soft)}
+.who{position:fixed;inset:0;z-index:40;background:#ff6b4a;color:#fff;overflow:auto;padding:max(24px,env(safe-area-inset-top,0px)) 20px 32px}
+.who h1{font-size:34px;text-align:center;margin:20px 0 24px}
+.wg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;max-width:640px;margin:0 auto}
+.wg button{background:#fff;color:#2b1d1a;border-radius:22px;min-height:150px;display:grid;place-items:center;gap:6px;padding:14px;font-family:Fredoka,sans-serif;font-weight:600;font-size:22px}
+.wg button b{font-size:56px;line-height:1}
+.wg button.par{background:rgba(255,255,255,.2);color:#fff}
 select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:inherit;padding:0 8px}
 </style>
 <section id="rules" role="tabpanel" hidden>
  <div class="set" id="settings" hidden>
   <h3 data-t="setT">Réglages</h3>
-  <h4 data-t="nameL">Prénom</h4>
-  <div class="f"><input id="nameIn" maxlength="30" autocomplete="off"><button class="btn" id="nameSave" type="button" data-t="save">Enregistrer</button></div>
+  <h4 data-t="profT">Profil de l'enfant</h4>
+  <div class="f"><button class="emo" id="avBtn" type="button" data-emo="avBtn">🙂</button><input id="nameIn" maxlength="30" autocomplete="off" data-tp="nameP"><input id="kidCode" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" data-tp="kidCodeP" style="flex:0 1 130px"><button class="btn" id="nameSave" type="button" data-t="save">Enregistrer</button></div>
+  <p style="margin:6px 0 0;color:var(--muted);font-size:15px" data-t="kidCodeHelp">Code de l'enfant : 4 chiffres. Vide = pas de code.</p>
+  <div class="btns"><button class="btn alt" id="kidDel" type="button" data-t="kidDel">Supprimer ce profil</button></div>
   <h4 data-t="pinL">Nouveau code (4 chiffres)</h4>
   <div class="f"><input id="pinNew" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password"><button class="btn" id="pinSave" type="button" data-t="save">Enregistrer</button></div>
   <h4 data-t="adjT">Ajouter ou retirer des étoiles</h4>
   <div class="f"><input id="adjAmt" type="number" step="1" placeholder="+5 ou -3"><input id="adjWhy" maxlength="60" placeholder="Pourquoi"><button class="btn" id="adjGo" type="button" data-t="add">Valider</button></div>
   <ul id="adjL"></ul>
-  <h4 data-t="mgT">Missions</h4>
+  <details class="acc"><summary id="sumT">Missions</summary>
   <ul class="mg" id="mgT"></ul>
-  <div class="f"><input id="ntE" maxlength="4" placeholder="⭐" style="flex:0 1 64px;text-align:center"><input id="ntN" maxlength="50" data-tp="nameP"><input id="ntP" type="number" min="1" max="50" value="1" style="flex:0 1 80px"><select id="ntG"></select><button class="btn" id="ntAdd" type="button" data-t="addBtn">Ajouter</button></div>
-  <h4 data-t="rwT">Cadeaux</h4>
+  <h4 data-t="newT">Nouvelle mission</h4>
+  <div class="f"><button class="emo" id="ntE" type="button" data-emo="ntE">⭐</button><input id="ntN" maxlength="50" data-tp="nameP"><input id="ntP" type="number" min="1" max="50" value="1" style="flex:0 1 80px"><select id="ntG"></select><button class="btn" id="ntAdd" type="button" data-t="addBtn">Ajouter</button></div>
+  </details>
+  <details class="acc"><summary id="sumR">Cadeaux</summary>
   <ul class="mg" id="mgR"></ul>
-  <div class="f"><input id="nrE" maxlength="4" placeholder="🎁" style="flex:0 1 64px;text-align:center"><input id="nrN" maxlength="50" data-tp="nameP"><input id="nrC" type="number" min="1" max="9999" value="50" style="flex:0 1 90px"><button class="btn" id="nrAdd" type="button" data-t="addBtn">Ajouter</button></div>
+  <h4 data-t="newR">Nouveau cadeau</h4>
+  <div class="f"><button class="emo" id="nrE" type="button" data-emo="nrE">🎁</button><input id="nrN" maxlength="50" data-tp="nameP"><input id="nrC" type="number" min="1" max="9999" value="50" style="flex:0 1 90px"><button class="btn" id="nrAdd" type="button" data-t="addBtn">Ajouter</button></div>
+  </details>
   <div class="btns"><button class="btn alt" id="mgDef" type="button" data-t="resetDef">Revenir aux listes de départ</button></div>
   <h4 data-t="rsT">Remettre à zéro</h4>
   <p style="margin:0 0 8px;color:var(--muted);font-size:15px" data-t="rsTxt">Efface toutes les étoiles, les récompenses, les corrections et le bac. Le prénom, le code et la langue restent.</p>
@@ -239,9 +265,28 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px
   <div class="f"><button class="btn alt" id="rsNo" type="button" data-t="cancel">Annuler</button><button class="btn" id="rsYes" type="button" style="background:#b3261e" data-t="rsBtn">Tout remettre à zéro</button></div>
  </div>
 </div>
+<div class="ov" id="askOv" hidden>
+ <div class="dlg">
+  <h3 id="askT"></h3>
+  <p style="margin:0" id="askP"></p>
+  <div class="f"><button class="btn alt" id="askNo" type="button" data-t="cancel">Annuler</button><button class="btn" id="askYes" type="button" style="background:#b3261e"></button></div>
+ </div>
+</div>
+<div class="ov" id="emoOv" hidden>
+ <div class="dlg">
+  <h3 data-t="emoT">Choisis un emoji</h3>
+  <div class="eg" id="emoG"></div>
+  <div class="f"><input id="emoIn" maxlength="4" data-tp="emoP" style="font-size:24px;text-align:center"><button class="btn" id="emoOk" type="button" data-t="ok">OK</button></div>
+  <button class="btn alt" id="emoX" type="button" data-t="cancel">Annuler</button>
+ </div>
+</div>
+<div class="who" id="whoOv" hidden>
+ <h1 data-t="whoT">Qui es-tu ?</h1>
+ <div class="wg" id="whoG"></div>
+</div>
 <div class="ov" id="pinOv" hidden>
  <form class="dlg" id="pinF">
-  <h3 data-t="pinT">Code de papa</h3>
+  <h3 id="pinH">Code de papa</h3>
   <p id="pinT2" style="margin:0;font-weight:700"></p>
   <input id="pinIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Code">
   <p id="err"></p>
@@ -319,7 +364,7 @@ hist:'Mes récompenses',none:'Pas encore de récompense. Bientôt !',goalBtn:'Ob
 saveErr:'Pas sauvegardé, réessaie',localNote:'Sauvegardé seulement sur cet appareil.',slow:'Connexion lente… patiente un peu.',pinT:'Code de papa',pinBad:'Mauvais code',ok:'OK',cancel:'Annuler',undo:'Annuler',
 bought:x=>`Récompense : ${x} !`,poor:"Pas encore assez d'étoiles",parentOn:'Mode papa activé',prev:'Jour précédent',next:'Jour suivant',kidRulesT:'Mes règles',setT:'Réglages',nameL:'Prénom',
 pinL:'Nouveau code (4 chiffres)',save:'Enregistrer',adjT:'Ajouter ou retirer des étoiles',add:'Valider',exit:'Quitter le mode papa',saved:'Enregistré',nameHint:'Papa : ouvre 🔒 pour écrire son prénom.',
-earned:n=>`${n} étoiles gagnées depuis le début`,rsT:'Remettre à zéro',rsTxt:'Efface toutes les étoiles, les récompenses, les corrections et le bac. Le prénom, le code et la langue restent.',rsBtn:'Tout remettre à zéro',rsQ:'Tout remettre à zéro ?',rsQ2:'Le bocal repart à 0 étoile. Tu pourras annuler juste après.',rsDone:'Tout est remis à zéro',bkT:'Sauvegarde',bkTxtL:'Les étoiles sont gardées sur ce téléphone. De temps en temps, copie la sauvegarde et colle le texte dans tes notes. Pour récupérer, colle-le ici puis Restaurer.',bkMake:'Copier la sauvegarde',bkLoad:'Restaurer',bad:'Code invalide',mgT:'Missions',rwT:'Cadeaux',addBtn:'Ajouter',nameP:'Nom',ptsP:'Points',costP:'Prix',resetDef:'Revenir aux listes de départ',confirmBuy:x=>`Papa confirme : ${x}`,pinShort:'4 chiffres',locale:'fr-FR',bravo:'Bravo !'},
+earned:n=>`${n} étoiles gagnées depuis le début`,rsT:'Remettre à zéro',rsTxt:'Efface toutes les étoiles, les récompenses, les corrections et le bac. Le prénom, le code et la langue restent.',rsBtn:'Tout remettre à zéro',rsQ:'Tout remettre à zéro ?',rsQ2:'Le bocal repart à 0 étoile. Tu pourras annuler juste après.',rsDone:'Tout est remis à zéro',bkT:'Sauvegarde',bkTxtL:'Les étoiles sont gardées sur ce téléphone. De temps en temps, copie la sauvegarde et colle le texte dans tes notes. Pour récupérer, colle-le ici puis Restaurer.',bkMake:'Copier la sauvegarde',bkLoad:'Restaurer',bad:'Code invalide',profT:"Profil de l'enfant",kidCodeP:'Code (4 chiffres)',kidCodeHelp:"Code de l'enfant : 4 chiffres. Vide = pas de code.",kidDel:'Supprimer ce profil',newT:'Nouvelle mission',newR:'Nouveau cadeau',emoT:'Choisis un emoji',emoP:'Autre emoji',whoT:'Qui es-tu ?',parentBtn:'Papa / Maman',kidCodeT:x=>`Code de ${x}`,newKid:'Nouvel enfant',addKid:'+ Enfant',delQ:x=>`Supprimer « ${x} » ?`,delP:'Tu pourras annuler juste après.',delBtn:'Supprimer',kidDelQ:x=>`Supprimer le profil de ${x} ?`,kidDelP:'Toutes ses étoiles seront effacées.',lastKid:'Il faut garder au moins un profil',sumT:n=>`📋 Missions (${n})`,sumR:n=>`🎁 Cadeaux (${n})`,mgT:'Missions',rwT:'Cadeaux',addBtn:'Ajouter',nameP:'Nom',ptsP:'Points',costP:'Prix',resetDef:'Revenir aux listes de départ',confirmBuy:x=>`Papa confirme : ${x}`,pinShort:'4 chiffres',locale:'fr-FR',bravo:'Bravo !'},
 he:{title:'המשימות של',parent:'אבא',stars:'כוכבים בצנצנת שלי',today:'היום',shop:'חנות',rules:'כללים',gm:'בבוקר',ga:'אחרי בית הספר',gs:'בערב',gb:'משימות בונוס',gbSub:'כדי להרוויח עוד',
 prog:(n,t)=>`${n} מתוך ${t} משימות`,perfect:'יום מושלם! עוד 2 כוכבים בונוס',perfHint:n=>`עוד ${n} ויש יום מושלם (+2 ⭐)`,check:'אבא בודק בערב',
 exch:'להחליף',ask:'לבקש מאבא',missing:n=>`עוד ${n} ⭐`,goalTo:(n,x)=>`עוד ${n} ⭐ עד: ${x}`,goalOk:x=>`אפשר לקבל: ${x}!`,
@@ -328,7 +373,7 @@ hist:'הפרסים שלי',none:'עוד אין פרסים. בקרוב!',goalBtn:
 saveErr:'לא נשמר, נסו שוב',localNote:'נשמר רק במכשיר הזה.',slow:'החיבור איטי… עוד רגע.',pinT:'הקוד של אבא',pinBad:'קוד שגוי',ok:'אישור',cancel:'ביטול',undo:'ביטול',
 bought:x=>`פרס: ${x}!`,poor:'עוד אין מספיק כוכבים',parentOn:'מצב אבא פעיל',prev:'יום קודם',next:'יום הבא',kidRulesT:'הכללים שלי',setT:'הגדרות',nameL:'שם',
 pinL:'קוד חדש (4 ספרות)',save:'לשמור',adjT:'להוסיף או להוריד כוכבים',add:'אישור',exit:'לצאת ממצב אבא',saved:'נשמר',nameHint:'אבא: לפתוח 🔒 כדי לכתוב את השם שלה.',
-earned:n=>`${n} כוכבים מההתחלה`,rsT:'לאפס הכול',rsTxt:'מוחק את כל הכוכבים, הפרסים, התיקונים והקופסה. השם, הקוד והשפה נשארים.',rsBtn:'לאפס הכול',rsQ:'לאפס הכול?',rsQ2:'הצנצנת חוזרת ל-0 כוכבים. אפשר לבטל מיד אחרי.',rsDone:'הכול אופס',bkT:'גיבוי',bkTxtL:'הכוכבים נשמרים בטלפון הזה. מדי פעם מעתיקים את הגיבוי ומדביקים אותו בפתקים. כדי לשחזר, מדביקים כאן ולוחצים שחזור.',bkMake:'להעתיק גיבוי',bkLoad:'שחזור',bad:'קוד לא תקין',mgT:'משימות',rwT:'פרסים',addBtn:'להוסיף',nameP:'שם',ptsP:'נקודות',costP:'מחיר',resetDef:'לחזור לרשימות המקוריות',confirmBuy:x=>`אבא מאשר: ${x}`,pinShort:'4 ספרות',locale:'he-IL',bravo:'כל הכבוד!'}
+earned:n=>`${n} כוכבים מההתחלה`,rsT:'לאפס הכול',rsTxt:'מוחק את כל הכוכבים, הפרסים, התיקונים והקופסה. השם, הקוד והשפה נשארים.',rsBtn:'לאפס הכול',rsQ:'לאפס הכול?',rsQ2:'הצנצנת חוזרת ל-0 כוכבים. אפשר לבטל מיד אחרי.',rsDone:'הכול אופס',bkT:'גיבוי',bkTxtL:'הכוכבים נשמרים בטלפון הזה. מדי פעם מעתיקים את הגיבוי ומדביקים אותו בפתקים. כדי לשחזר, מדביקים כאן ולוחצים שחזור.',bkMake:'להעתיק גיבוי',bkLoad:'שחזור',bad:'קוד לא תקין',profT:'הפרופיל של הילד',kidCodeP:'קוד (4 ספרות)',kidCodeHelp:'קוד של הילד: 4 ספרות. ריק = בלי קוד.',kidDel:'למחוק את הפרופיל',newT:'משימה חדשה',newR:'פרס חדש',emoT:'לבחור אימוג׳י',emoP:'אימוג׳י אחר',whoT:'מי את/ה?',parentBtn:'אבא / אמא',kidCodeT:x=>`הקוד של ${x}`,newKid:'ילד חדש',addKid:'+ ילד',delQ:x=>`למחוק את „${x}”?`,delP:'אפשר לבטל מיד אחרי.',delBtn:'למחוק',kidDelQ:x=>`למחוק את הפרופיל של ${x}?`,kidDelP:'כל הכוכבים שלו יימחקו.',lastKid:'צריך להשאיר לפחות פרופיל אחד',sumT:n=>`📋 משימות (${n})`,sumR:n=>`🎁 פרסים (${n})`,mgT:'משימות',rwT:'פרסים',addBtn:'להוסיף',nameP:'שם',ptsP:'נקודות',costP:'מחיר',resetDef:'לחזור לרשימות המקוריות',confirmBuy:x=>`אבא מאשר: ${x}`,pinShort:'4 ספרות',locale:'he-IL',bravo:'כל הכבוד!'}
 };
 
 const $=i=>document.getElementById(i);
@@ -340,9 +385,12 @@ const ess=()=>TASKS.filter(t=>t.g!=='b');
 const sync=()=>{TASKS=Array.isArray(S.cfg.tasks)?S.cfg.tasks:DEF_T;REW=(Array.isArray(S.cfg.rews)?S.cfg.rews:DEF_R).slice().sort((a,b)=>a.c-b.c)};
 
 let S={cfg:{},bac:0,days:{},spends:{},adj:{}};
+let G={kids:{},order:[],pin:null,lang:'he',cur:null};
+const blank=()=>({cfg:{},bac:0,days:{},spends:{},adj:{}});
+const LS2='etoiles-v2';
 let mode='load',db=null,dad=false,tab='today',viewKey=key(new Date()),loaded=false;
 const LS='missions-etoiles-v1';
-const lang=()=>S.cfg.lang==='fr'?'fr':'he';
+const lang=()=>G.lang==='fr'?'fr':'he';
 const L=()=>T[lang()];
 const nm=o=>o[lang()]||o.he||o.fr||'';
 
@@ -356,8 +404,17 @@ function totals(){
 }
 
 /* storage */
-function lsLoad(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j)S=Object.assign(S,j)}catch(e){}}
-function lsSave(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function lsLoad(){
+ try{const g=JSON.parse(localStorage.getItem(LS2)||'null');if(g&&g.kids){G=Object.assign(G,g)}}catch(e){}
+ if(!G.order.length){let old=null;try{old=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
+  const k=Object.assign(blank(),old||{});if(k.cfg.pin&&!G.pin)G.pin=k.cfg.pin;if(k.cfg.lang)G.lang=k.cfg.lang;delete k.cfg.pin;delete k.cfg.lang;
+  G.kids={k1:k};G.order=['k1'];G.cur='k1'}
+ if(!G.kids[G.cur])G.cur=G.order[0];
+ S=Object.assign(blank(),G.kids[G.cur]);}
+function lsSave(){G.kids[G.cur]=S;try{localStorage.setItem(LS2,JSON.stringify(G))}catch(e){}}
+function useKid(id){if(!G.kids[id])return;G.kids[G.cur]=S;G.cur=id;S=Object.assign(blank(),G.kids[id]);lsSave();viewKey=key(new Date());render();window.scrollTo(0,0)}
+const kname=id=>(G.kids[id]&&G.kids[id].cfg.name)||L().name0;
+const kav=id=>(G.kids[id]&&G.kids[id].cfg.av)||'🙂';
 const queue={};
 function local(path,data){
  const [c,id]=path.split('/');
@@ -395,7 +452,9 @@ function render(){
  for(const el of document.querySelectorAll('[data-t]')){const v=t[el.dataset.t];if(typeof v==='string')el.textContent=v}
  $('lang').textContent=he?'Français':'עברית';
  $('lock').classList.toggle('on',dad);
- $('kname').textContent=S.cfg.name||t.name0;
+ $('kname').textContent=S.cfg.name||t.name0;$('kav').textContent=S.cfg.av||'';
+ $('kbar').hidden=!dad;
+ if(dad)$('kbar').innerHTML=G.order.map(id=>`<button type="button" class="${id===G.cur?'on':''}" data-kid="${esc(id)}">${esc(kav(id))} ${esc(kname(id))}</button>`).join('')+`<button type="button" id="kidAdd">${esc(t.addKid)}</button>`;
  if(loaded)$('status').hidden=true;
  
  const {earned,bal}=totals();
@@ -439,8 +498,9 @@ function render(){
  /* rules */
  $('settings').hidden=!dad;
  if(dad){
-  $('mgT').innerHTML=TASKS.map(x=>`<li><span>${esc(x.e||'')} ${esc(nm(x))} <small style="color:var(--muted)">· ${esc(t[GR[x.g]?GR[x.g][0]:'gb'])}</small></span><input type="number" min="1" max="50" value="${Number(x.p)||1}" data-pt="${esc(x.id)}" aria-label="${esc(t.ptsP)}"><button type="button" data-delt="${esc(x.id)}" aria-label="✕">✕</button></li>`).join('');
-  $('mgR').innerHTML=REW.map(x=>`<li><span>${esc(x.e||'')} ${esc(nm(x))}</span><input type="number" min="1" max="9999" value="${Number(x.c)||1}" data-pc="${esc(x.id)}" aria-label="${esc(t.costP)}"><button type="button" data-delr="${esc(x.id)}" aria-label="✕">✕</button></li>`).join('');
+  $('sumT').textContent=t.sumT(TASKS.length);$('sumR').textContent=t.sumR(REW.length);
+  $('mgT').innerHTML=Object.entries(GR).map(([g,[lab]])=>{const xs=TASKS.filter(x=>x.g===g);return xs.length?`<li style="border:0;padding-top:12px"><b style="color:var(--hot)">${esc(t[lab])}</b></li>`+xs.map(x=>`<li><span>${esc(x.e||'')} ${esc(nm(x))}</span><input type="number" min="1" max="50" value="${Number(x.p)||1}" data-pt="${esc(x.id)}" aria-label="${esc(t.ptsP)}"><button type="button" data-delt="${esc(x.id)}" aria-label="${esc(t.delBtn)}">✕</button></li>`).join(''):''}).join('');
+  $('mgR').innerHTML=REW.map(x=>`<li><span>${esc(x.e||'')} ${esc(nm(x))}</span><input type="number" min="1" max="9999" value="${Number(x.c)||1}" data-pc="${esc(x.id)}" aria-label="${esc(t.costP)}"><button type="button" data-delr="${esc(x.id)}" aria-label="${esc(t.delBtn)}">✕</button></li>`).join('');
   const gs=$('ntG');if(!gs.options.length||gs.dataset.l!==lang()){gs.dataset.l=lang();gs.innerHTML=Object.entries(GR).map(([g,[lab]])=>`<option value="${g}">${esc(t[lab])}</option>`).join('')}
   for(const el of document.querySelectorAll('[data-tp]'))el.placeholder=t[el.dataset.tp];
  }
@@ -461,7 +521,18 @@ function buy(rid){const r=REW.find(x=>x.id===rid);if(!r)return;
  if(totals().bal<r.c){toast(L().poor);return}
  const id='s'+Date.now();
  if(put('spends/'+id,{id,r:r.id,c:r.c,at:Date.now(),fr:r.fr}))toast('🎉 '+L().bought(nm(r))+' −'+r.c+' ⭐',L().undo,()=>put('spends/'+id,null));}
-function openPin(){$('pinIn').value='';$('err').textContent='';$('pinT2').textContent=pendingBuy?L().confirmBuy(nm(REW.find(x=>x.id===pendingBuy))):'';$('pinOv').hidden=false;$('pinIn').focus()}
+let pinFor='parent';
+function openPin(forWhat){pinFor=forWhat||'parent';$('pinIn').value='';$('err').textContent='';
+ $('pinH').textContent=pinFor.startsWith('kid:')?L().kidCodeT(kname(pinFor.slice(4))):L().pinT;
+ $('pinT2').textContent=pendingBuy?L().confirmBuy(nm(REW.find(x=>x.id===pendingBuy))):'';$('pinOv').hidden=false;$('pinIn').focus()}
+let askFn=null;
+function ask(title,text,yes,fn){$('askT').textContent=title;$('askP').textContent=text;$('askYes').textContent=yes;askFn=fn;$('askOv').hidden=false}
+const EMOS='⭐🌟🛏️👗👕🧦👟🪥🛁🧺🧸📚✏️🎒🍽️🍳🥗🧹🧽🪴🐶🐱🏠🗑️🛒💛🎵📖🧩🎨🚲⚽🎁🍦🍿🍕🎂📺🌙🎡👭🎮🍫🦄🌈🐻🦊🐰👧👦🙂😎👑'.match(/\p{Extended_Pictographic}\uFE0F?/gu)||[];
+let emoTarget=null;
+function openEmo(id){emoTarget=id;$('emoIn').value='';$('emoG').innerHTML=EMOS.map(e=>`<button type="button" data-pick="${e}">${e}</button>`).join('');$('emoOv').hidden=false}
+function showWho(){if(G.order.length===1&&!G.kids[G.order[0]].cfg.code){$('whoOv').hidden=true;return}
+ $('whoG').innerHTML=G.order.map(id=>`<button type="button" data-who="${esc(id)}"><b>${esc(kav(id))}</b>${esc(kname(id))}</button>`).join('')+`<button type="button" class="par" data-who="parent"><b>🔒</b>${esc(L().parentBtn)}</button>`;
+ $('whoOv').hidden=false}
 function toggle(id,el){
  const x=TASKS.find(t=>t.id===id);if(!x)return;
  if(x.dad&&!dad){toast('🔒 '+L().check);return}
@@ -482,25 +553,47 @@ document.addEventListener('click',e=>{
  const ak=e.target.closest('[data-ask]');if(ak){pendingBuy=ak.dataset.ask;openPin();return}
  const gl=e.target.closest('[data-goal]');if(gl&&dad){const g=gl.dataset.goal;put('state/config',{...S.cfg,goal:S.cfg.goal===g?null:g});return}
 });
-$('lang').onclick=()=>{const l=lang()==='he'?'fr':'he';if(mode==='load'){S.cfg={...S.cfg,lang:l};render()}else put('state/config',{...S.cfg,lang:l})};
+$('lang').onclick=()=>{G.lang=lang()==='he'?'fr':'he';lsSave();render()};
 $('prev').onclick=()=>{const d=fromKey(viewKey);d.setDate(d.getDate()-1);viewKey=key(d);render()};
 $('next').onclick=()=>{const d=fromKey(viewKey);d.setDate(d.getDate()+1);if(key(d)<=key(new Date()))viewKey=key(d);render()};
 $('bacAdd').onclick=()=>put('state/bac',{count:S.bac+1});
 $('bacOut').onclick=()=>{if(S.bac)put('state/bac',{count:S.bac-1})};
-$('lock').onclick=()=>{if(dad){dad=false;viewKey=key(new Date());render();return}pendingBuy=null;openPin()};
+$('lock').onclick=()=>{if(dad){dad=false;viewKey=key(new Date());render();return}pendingBuy=null;openPin('parent')};
+$('who').onclick=()=>{dad=false;tab='today';render();showWho()};
 $('pinX').onclick=()=>{$('pinOv').hidden=true;pendingBuy=null};
 $('pinF').addEventListener('submit',e=>{e.preventDefault();
- if($('pinIn').value===(S.cfg.pin||'2019')){$('pinOv').hidden=true;if(pendingBuy){const b=pendingBuy;pendingBuy=null;buy(b);return}dad=true;$('nameIn').value=S.cfg.name||'';render();toast('🔓 '+L().parentOn)}
+ const v=$('pinIn').value;
+ if(pinFor.startsWith('kid:')){const id=pinFor.slice(4);if(v===G.kids[id].cfg.code){$('pinOv').hidden=true;$('whoOv').hidden=true;dad=false;tab='today';useKid(id);return}}
+ else if(v===(G.pin||'2019')){$('pinOv').hidden=true;$('whoOv').hidden=true;if(pendingBuy){const b=pendingBuy;pendingBuy=null;buy(b);return}dad=true;fillProf();render();toast('🔓 '+L().parentOn);return}
+ if(false){}
  else{$('err').textContent=L().pinBad;$('pinIn').value=''}});
 $('exit').onclick=()=>{dad=false;viewKey=key(new Date());tab='today';render()};
-$('nameSave').onclick=()=>{const v=$('nameIn').value.trim();if(put('state/config',{...S.cfg,name:v}))toast(L().saved)};
-$('pinSave').onclick=()=>{const v=$('pinNew').value.trim();if(!/^\d{4}$/.test(v)){toast(L().pinShort);return}if(put('state/config',{...S.cfg,pin:v})){$('pinNew').value='';toast(L().saved)}};
+function fillProf(){$('nameIn').value=S.cfg.name||'';$('kidCode').value=S.cfg.code||'';$('avBtn').textContent=S.cfg.av||'🙂'}
+$('nameSave').onclick=()=>{const v=$('nameIn').value.trim(),c=$('kidCode').value.trim();if(c&&!/^\d{4}$/.test(c)){toast(L().pinShort);return}
+ if(put('state/config',{...S.cfg,name:v,code:c||null,av:$('avBtn').textContent}))toast(L().saved)};
+$('kidDel').onclick=()=>{if(G.order.length<2){toast(L().lastKid);return}const id=G.cur,nmK=kname(id);
+ ask(L().kidDelQ(nmK),L().kidDelP,L().delBtn,()=>{G.order=G.order.filter(x=>x!==id);delete G.kids[id];G.cur=G.order[0];S=Object.assign(blank(),G.kids[G.cur]);lsSave();fillProf();render();toast(L().saved)})};
+$('askNo').onclick=()=>{$('askOv').hidden=true;askFn=null};
+$('askYes').onclick=()=>{$('askOv').hidden=true;const f=askFn;askFn=null;if(f)f()};
+$('emoX').onclick=()=>{$('emoOv').hidden=true};
+$('emoOk').onclick=()=>{const v=$('emoIn').value.trim();if(v&&emoTarget)$(emoTarget).textContent=v;$('emoOv').hidden=true};
+document.addEventListener('click',e=>{
+ const em=e.target.closest('[data-emo]');if(em){openEmo(em.dataset.emo);return}
+ const pk=e.target.closest('[data-pick]');if(pk){if(emoTarget)$(emoTarget).textContent=pk.dataset.pick;$('emoOv').hidden=true;return}
+ const wh=e.target.closest('[data-who]');if(wh){const id=wh.dataset.who;pendingBuy=null;
+  if(id==='parent'){openPin('parent');return}
+  if(G.kids[id].cfg.code){openPin('kid:'+id);return}
+  $('whoOv').hidden=true;dad=false;tab='today';useKid(id);return}
+ const kd=e.target.closest('[data-kid]');if(kd&&dad){useKid(kd.dataset.kid);fillProf();return}
+ if(e.target.closest('#kidAdd')&&dad){const id='k'+Date.now();G.kids[G.cur]=S;G.kids[id]=blank();G.kids[id].cfg.name=L().newKid;G.order.push(id);useKid(id);tab='rules';fillProf();render();return}
+});
+$('pinSave').onclick=()=>{const v=$('pinNew').value.trim();if(!/^\d{4}$/.test(v)){toast(L().pinShort);return}G.pin=v;lsSave();$('pinNew').value='';toast(L().saved)};
 $('adjGo').onclick=()=>{const v=parseInt($('adjAmt').value,10);if(!v)return;const id='a'+Date.now();
  if(put('adjust/'+id,{id,d:v,why:$('adjWhy').value.trim().slice(0,60),at:Date.now()})){$('adjAmt').value='';$('adjWhy').value='';toast(L().saved,L().undo,()=>put('adjust/'+id,null))}};
 
 /* start */
 render();
-mode='local';lsLoad();loaded=true;clearTimeout(slowT);render();try{history.scrollRestoration='manual'}catch(e){}window.scrollTo(0,0);
+mode='local';lsLoad();loaded=true;clearTimeout(slowT);render();showWho();try{history.scrollRestoration='manual'}catch(e){}window.scrollTo(0,0);
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update())}catch(e){}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const saveT=a=>put('state/config',{...S.cfg,tasks:a});
@@ -509,20 +602,22 @@ document.addEventListener('change',e=>{if(!dad)return;
  const pt=e.target.closest('[data-pt]');if(pt){const v=Math.max(1,Math.min(50,parseInt(pt.value,10)||1));saveT(TASKS.map(x=>x.id===pt.dataset.pt?{...x,p:v}:x))}
  const pc=e.target.closest('[data-pc]');if(pc){const v=Math.max(1,Math.min(9999,parseInt(pc.value,10)||1));saveR(REW.map(x=>x.id===pc.dataset.pc?{...x,c:v}:x))}});
 document.addEventListener('click',e=>{if(!dad)return;
- const dt=e.target.closest('[data-delt]');if(dt){const old=TASKS;saveT(TASKS.filter(x=>x.id!==dt.dataset.delt));toast(L().saved,L().undo,()=>saveT(old))}
- const dr=e.target.closest('[data-delr]');if(dr){const old=REW;saveR(REW.filter(x=>x.id!==dr.dataset.delr));toast(L().saved,L().undo,()=>saveR(old))}});
+ const dt=e.target.closest('[data-delt]');if(dt){const x=TASKS.find(y=>y.id===dt.dataset.delt);if(!x)return;
+  ask(L().delQ(nm(x)),L().delP,L().delBtn,()=>{const old=TASKS;saveT(TASKS.filter(y=>y.id!==x.id));toast(L().saved,L().undo,()=>saveT(old))})}
+ const dr=e.target.closest('[data-delr]');if(dr){const x=REW.find(y=>y.id===dr.dataset.delr);if(!x)return;
+  ask(L().delQ(nm(x)),L().delP,L().delBtn,()=>{const old=REW;saveR(REW.filter(y=>y.id!==x.id));toast(L().saved,L().undo,()=>saveR(old))})}});
 $('ntAdd').onclick=()=>{const n=$('ntN').value.trim();if(!n)return;const p=Math.max(1,Math.min(50,parseInt($('ntP').value,10)||1));
- saveT([...TASKS,{id:'t'+Date.now(),g:$('ntG').value,e:$('ntE').value.trim()||'⭐',p,fr:n,he:n}]);$('ntN').value='';$('ntE').value='';toast(L().saved)};
+ saveT([...TASKS,{id:'t'+Date.now(),g:$('ntG').value,e:$('ntE').textContent||'⭐',p,fr:n,he:n}]);$('ntN').value='';$('ntE').textContent='⭐';toast(L().saved)};
 $('nrAdd').onclick=()=>{const n=$('nrN').value.trim();if(!n)return;const c=Math.max(1,Math.min(9999,parseInt($('nrC').value,10)||1));
- saveR([...REW,{id:'r'+Date.now(),e:$('nrE').value.trim()||'🎁',c,fr:n,he:n}]);$('nrN').value='';$('nrE').value='';toast(L().saved)};
+ saveR([...REW,{id:'r'+Date.now(),e:$('nrE').textContent||'🎁',c,fr:n,he:n}]);$('nrN').value='';$('nrE').textContent='🎁';toast(L().saved)};
 $('mgDef').onclick=()=>{const o={...S.cfg};const old={tasks:o.tasks,rews:o.rews};delete o.tasks;delete o.rews;put('state/config',o);toast(L().saved,L().undo,()=>put('state/config',{...S.cfg,...old}))};
 $('rsGo').onclick=()=>{$('rsOv').hidden=false};
 $('rsNo').onclick=()=>{$('rsOv').hidden=true};
 $('rsYes').onclick=()=>{$('rsOv').hidden=true;const old=JSON.stringify(S);try{localStorage.setItem('etoiles-avant-reset',old)}catch(e){}
  S={cfg:S.cfg,bac:0,days:{},spends:{},adj:{}};lsSave();render();window.scrollTo(0,0);
  toast(L().rsDone,L().undo,()=>{try{S=JSON.parse(old)}catch(e){}lsSave();render()})};
-$('bkMake').onclick=()=>{$('bkTxt').value=JSON.stringify(S);$('bkTxt').select();try{navigator.clipboard.writeText($('bkTxt').value).then(()=>toast(L().saved))}catch(e){}};
-$('bkLoad').onclick=()=>{try{const j=JSON.parse($('bkTxt').value);if(!j||typeof j!=='object'||!j.days)throw 0;S=Object.assign({cfg:{},bac:0,days:{},spends:{},adj:{}},j);lsSave();render();toast(L().saved)}catch(e){toast(L().bad)}};
+$('bkMake').onclick=()=>{lsSave();$('bkTxt').value=JSON.stringify(G);$('bkTxt').select();try{navigator.clipboard.writeText($('bkTxt').value).then(()=>toast(L().saved))}catch(e){}};
+$('bkLoad').onclick=()=>{try{const j=JSON.parse($('bkTxt').value);if(!j||typeof j!=='object')throw 0;if(j.kids&&j.order){G=Object.assign(G,j);S=Object.assign(blank(),G.kids[G.cur]||G.kids[G.order[0]]);G.cur=G.cur&&G.kids[G.cur]?G.cur:G.order[0]}else if(j.days){S=Object.assign(blank(),j)}else throw 0;lsSave();fillProf();render();toast(L().saved)}catch(e){toast(L().bad)}};
 }
 </script>
 </body>
