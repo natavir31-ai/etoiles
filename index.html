@@ -313,6 +313,8 @@ if(ok)g.remove();else{
   let good=false;try{good=(await sha(i.value.trim()))===H}catch(err){good=false}
   if(good){try{localStorage.setItem('etoiles-entree','1')}catch(err){}g.remove();window.scrollTo(0,0)}
   else{document.getElementById('gateErr').textContent='קוד שגוי';i.value=''}});
+ // Auto-submit as soon as the 4th digit is typed
+ document.getElementById('gateIn').addEventListener('input',e=>{if(e.target.value.length>=4)document.getElementById('gateF').requestSubmit()});
 }
 }
 </script>
@@ -560,6 +562,8 @@ $('bacAdd').onclick=()=>put('state/bac',{count:S.bac+1});
 $('bacOut').onclick=()=>{if(S.bac)put('state/bac',{count:S.bac-1})};
 $('lock').onclick=()=>{if(dad){dad=false;viewKey=key(new Date());render();return}pendingBuy=null;openPin('parent')};
 $('who').onclick=()=>{dad=false;tab='today';render();showWho()};
+// Auto-submit as soon as the 4th digit is typed
+$('pinIn').addEventListener('input',e=>{if(e.target.value.length>=4)$('pinF').requestSubmit()});
 $('pinX').onclick=()=>{$('pinOv').hidden=true;pendingBuy=null};
 $('pinF').addEventListener('submit',e=>{e.preventDefault();
  const v=$('pinIn').value;
