@@ -497,7 +497,7 @@ $('adjGo').onclick=()=>{const v=parseInt($('adjAmt').value,10);if(!v)return;cons
 /* start */
 render();
 mode='local';lsLoad();loaded=true;clearTimeout(slowT);render();try{history.scrollRestoration='manual'}catch(e){}window.scrollTo(0,0);
-try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update())}catch(e){}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 $('rsGo').onclick=()=>{$('rsOv').hidden=false};
 $('rsNo').onclick=()=>{$('rsOv').hidden=true};
