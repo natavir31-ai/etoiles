@@ -221,10 +221,8 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px
   <div class="f"><button class="emo" id="avBtn" type="button" data-emo="avBtn">🙂</button><input id="nameIn" maxlength="30" autocomplete="off" data-tp="nameP"><input id="kidCode" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" data-tp="kidCodeP" style="flex:0 1 130px"><button class="btn" id="nameSave" type="button" data-t="save">Enregistrer</button></div>
   <p style="margin:6px 0 0;color:var(--muted);font-size:15px" data-t="kidCodeHelp">Code de l'enfant : 4 chiffres. Vide = pas de code.</p>
   <div class="btns"><button class="btn alt" id="kidDel" type="button" data-t="kidDel">Supprimer ce profil</button></div>
-  <h4 data-t="pinL">Nouveau code (4 chiffres)</h4>
-  <div class="f"><input id="pinNew" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password"><button class="btn" id="pinSave" type="button" data-t="save">Enregistrer</button></div>
   <h4 data-t="adjT">Ajouter ou retirer des étoiles</h4>
-  <div class="f"><input id="adjAmt" type="number" step="1" placeholder="+5 ou -3"><input id="adjWhy" maxlength="60" placeholder="Pourquoi"><button class="btn" id="adjGo" type="button" data-t="add">Valider</button></div>
+  <div class="f"><select id="adjSign" aria-label="+/-"><option value="1">+</option><option value="-1">−</option></select><select id="adjAmt" aria-label="Points"></select><input id="adjWhy" maxlength="60" placeholder="Pourquoi"><button class="btn" id="adjGo" type="button" data-t="add">Valider</button></div>
   <ul id="adjL"></ul>
   <details class="acc"><summary id="sumT">Missions</summary>
   <ul class="mg" id="mgT"></ul>
@@ -244,6 +242,10 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px
   <p style="margin:0 0 8px;color:var(--muted);font-size:15px" data-t="bkTxtL">Les étoiles sont gardées sur ce téléphone. De temps en temps, copie la sauvegarde et colle le texte dans tes notes. Pour récupérer, colle-le ici puis Restaurer.</p>
   <textarea id="bkTxt" rows="3" style="width:100%;font-size:16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:8px;-webkit-user-select:text;user-select:text"></textarea>
   <div class="btns"><button class="btn" id="bkMake" type="button" data-t="bkMake">Copier la sauvegarde</button><button class="btn alt" id="bkLoad" type="button" data-t="bkLoad">Restaurer</button></div>
+  <details class="acc"><summary data-t="pinSum">🔐 Code parent</summary>
+  <p style="margin:6px 0;color:var(--muted);font-size:15px" data-t="pinL">Code parent (4 chiffres)</p>
+  <div class="f"><input id="pinNew" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password"><button class="btn" id="pinSave" type="button" data-t="save">Enregistrer</button></div>
+  </details>
   <div class="btns"><button class="btn alt" id="exit" type="button" data-t="exit">Quitter le mode papa</button></div>
  </div>
 </section>
@@ -365,8 +367,8 @@ bacT:'Le bac des oublis',bacTxt:n=>n?`${n} objet${n>1?'s':''} dans le bac. Pour 
 hist:'Mes récompenses',none:'Pas encore de récompense. Bientôt !',goalBtn:'Objectif',isGoal:'Mon objectif',name0:'ma championne',wait:'Un instant…',
 saveErr:'Pas sauvegardé, réessaie',localNote:'Sauvegardé seulement sur cet appareil.',slow:'Connexion lente… patiente un peu.',pinT:'Code de papa',pinBad:'Mauvais code',ok:'OK',cancel:'Annuler',undo:'Annuler',
 bought:x=>`Récompense : ${x} !`,poor:"Pas encore assez d'étoiles",parentOn:'Mode papa activé',prev:'Jour précédent',next:'Jour suivant',kidRulesT:'Mes règles',setT:'Réglages',nameL:'Prénom',
-pinL:'Nouveau code (4 chiffres)',save:'Enregistrer',adjT:'Ajouter ou retirer des étoiles',add:'Valider',exit:'Quitter le mode papa',saved:'Enregistré',nameHint:'Papa : ouvre 🔒 pour écrire son prénom.',
-earned:n=>`${n} étoiles gagnées depuis le début`,rsT:'Remettre à zéro',rsTxt:'Efface toutes les étoiles, les récompenses, les corrections et le bac. Le prénom, le code et la langue restent.',rsBtn:'Tout remettre à zéro',rsQ:'Tout remettre à zéro ?',rsQ2:'Le bocal repart à 0 étoile. Tu pourras annuler juste après.',rsDone:'Tout est remis à zéro',bkT:'Sauvegarde',bkTxtL:'Les étoiles sont gardées sur ce téléphone. De temps en temps, copie la sauvegarde et colle le texte dans tes notes. Pour récupérer, colle-le ici puis Restaurer.',bkMake:'Copier la sauvegarde',bkLoad:'Restaurer',bad:'Code invalide',profT:"Profil de l'enfant",kidCodeP:'Code (4 chiffres)',kidCodeHelp:"Code de l'enfant : 4 chiffres. Vide = pas de code.",kidDel:'Supprimer ce profil',newT:'Nouvelle mission',newR:'Nouveau cadeau',emoT:'Choisis un emoji',emoP:'Autre emoji',whoT:'Qui es-tu ?',parentBtn:'Papa / Maman',kidCodeT:x=>`Code de ${x}`,newKid:'Nouvel enfant',addKid:'+ Enfant',delQ:x=>`Supprimer « ${x} » ?`,delP:'Tu pourras annuler juste après.',delBtn:'Supprimer',kidDelQ:x=>`Supprimer le profil de ${x} ?`,kidDelP:'Toutes ses étoiles seront effacées.',lastKid:'Il faut garder au moins un profil',sumT:n=>`📋 Missions (${n})`,sumR:n=>`🎁 Cadeaux (${n})`,mgT:'Missions',rwT:'Cadeaux',addBtn:'Ajouter',nameP:'Nom',ptsP:'Points',costP:'Prix',resetDef:'Revenir aux listes de départ',confirmBuy:x=>`Papa confirme : ${x}`,pinShort:'4 chiffres',locale:'fr-FR',bravo:'Bravo !'},
+pinSum:'🔐 Code parent (papa / maman)',pinL:'Ce code ouvre le mode parent pour tous les enfants. 4 chiffres.',save:'Enregistrer',adjT:'Ajouter ou retirer des étoiles',add:'Valider',exit:'Quitter le mode papa',saved:'Enregistré',nameHint:'Papa : ouvre 🔒 pour écrire son prénom.',
+earned:n=>`${n} étoiles gagnées depuis le début`,rsT:'Remettre à zéro',rsTxt:'Efface toutes les étoiles, les récompenses, les corrections et le bac. Le prénom, le code et la langue restent.',rsBtn:'Tout remettre à zéro',rsQ:'Tout remettre à zéro ?',rsQ2:'Le bocal repart à 0 étoile. Tu pourras annuler juste après.',rsDone:'Tout est remis à zéro',bkT:'Sauvegarde',bkTxtL:'Les étoiles sont gardées sur ce téléphone. De temps en temps, copie la sauvegarde et colle le texte dans tes notes. Pour récupérer, colle-le ici puis Restaurer.',bkMake:'Copier la sauvegarde',bkLoad:'Restaurer',bad:'Code invalide',profT:"Profil de l'enfant",kidCodeP:'Code (4 chiffres)',kidCodeHelp:"Code de l'enfant : 4 chiffres. Vide = pas de code.",kidDel:'Supprimer ce profil',newT:'Nouvelle mission',newR:'Nouveau cadeau',emoT:'Choisis un emoji',emoP:'Autre emoji',whoT:'Qui es-tu ?',parentBtn:'Papa / Maman',kidCodeT:x=>`Code de ${x}`,newKid:'Nouvel enfant',addKid:'+ Enfant',delQ:x=>`Supprimer « ${x} » ?`,delP:'Tu pourras annuler juste après.',delBtn:'Supprimer',kidDelQ:x=>`Supprimer le profil de ${x} ?`,kidDelP:'Toutes ses étoiles seront effacées.',lastKid:'Il faut garder au moins un profil',sumT:n=>`📋 Missions (${n})`,sumR:n=>`🎁 Cadeaux (${n})`,mgT:'Missions',rwT:'Cadeaux',addBtn:'Ajouter',nameP:'Nom',ptsP:'Points',costP:'Prix',resetDef:'Remettre les missions et cadeaux d\'origine',confirmBuy:x=>`Papa confirme : ${x}`,pinShort:'4 chiffres',locale:'fr-FR',bravo:'Bravo !'},
 he:{title:'המשימות של',parent:'אבא',stars:'כוכבים בצנצנת שלי',today:'היום',shop:'חנות',rules:'כללים',gm:'בבוקר',ga:'אחרי בית הספר',gs:'בערב',gb:'משימות בונוס',gbSub:'כדי להרוויח עוד',
 prog:(n,t)=>`${n} מתוך ${t} משימות`,perfect:'יום מושלם! עוד 2 כוכבים בונוס',perfHint:n=>`עוד ${n} ויש יום מושלם (+2 ⭐)`,check:'אבא בודק בערב',
 exch:'להחליף',ask:'לבקש מאבא',missing:n=>`עוד ${n} ⭐`,goalTo:(n,x)=>`עוד ${n} ⭐ עד: ${x}`,goalOk:x=>`אפשר לקבל: ${x}!`,
@@ -374,8 +376,8 @@ bacT:'קופסת השכחה',bacTxt:n=>n?(n===1?'חפץ אחד בקופסה.':`$
 hist:'הפרסים שלי',none:'עוד אין פרסים. בקרוב!',goalBtn:'מטרה',isGoal:'המטרה שלי',name0:'האלופה שלי',wait:'רגע…',
 saveErr:'לא נשמר, נסו שוב',localNote:'נשמר רק במכשיר הזה.',slow:'החיבור איטי… עוד רגע.',pinT:'הקוד של אבא',pinBad:'קוד שגוי',ok:'אישור',cancel:'ביטול',undo:'ביטול',
 bought:x=>`פרס: ${x}!`,poor:'עוד אין מספיק כוכבים',parentOn:'מצב אבא פעיל',prev:'יום קודם',next:'יום הבא',kidRulesT:'הכללים שלי',setT:'הגדרות',nameL:'שם',
-pinL:'קוד חדש (4 ספרות)',save:'לשמור',adjT:'להוסיף או להוריד כוכבים',add:'אישור',exit:'לצאת ממצב אבא',saved:'נשמר',nameHint:'אבא: לפתוח 🔒 כדי לכתוב את השם שלה.',
-earned:n=>`${n} כוכבים מההתחלה`,rsT:'לאפס הכול',rsTxt:'מוחק את כל הכוכבים, הפרסים, התיקונים והקופסה. השם, הקוד והשפה נשארים.',rsBtn:'לאפס הכול',rsQ:'לאפס הכול?',rsQ2:'הצנצנת חוזרת ל-0 כוכבים. אפשר לבטל מיד אחרי.',rsDone:'הכול אופס',bkT:'גיבוי',bkTxtL:'הכוכבים נשמרים בטלפון הזה. מדי פעם מעתיקים את הגיבוי ומדביקים אותו בפתקים. כדי לשחזר, מדביקים כאן ולוחצים שחזור.',bkMake:'להעתיק גיבוי',bkLoad:'שחזור',bad:'קוד לא תקין',profT:'הפרופיל של הילד',kidCodeP:'קוד (4 ספרות)',kidCodeHelp:'קוד של הילד: 4 ספרות. ריק = בלי קוד.',kidDel:'למחוק את הפרופיל',newT:'משימה חדשה',newR:'פרס חדש',emoT:'לבחור אימוג׳י',emoP:'אימוג׳י אחר',whoT:'מי את/ה?',parentBtn:'אבא / אמא',kidCodeT:x=>`הקוד של ${x}`,newKid:'ילד חדש',addKid:'+ ילד',delQ:x=>`למחוק את „${x}”?`,delP:'אפשר לבטל מיד אחרי.',delBtn:'למחוק',kidDelQ:x=>`למחוק את הפרופיל של ${x}?`,kidDelP:'כל הכוכבים שלו יימחקו.',lastKid:'צריך להשאיר לפחות פרופיל אחד',sumT:n=>`📋 משימות (${n})`,sumR:n=>`🎁 פרסים (${n})`,mgT:'משימות',rwT:'פרסים',addBtn:'להוסיף',nameP:'שם',ptsP:'נקודות',costP:'מחיר',resetDef:'לחזור לרשימות המקוריות',confirmBuy:x=>`אבא מאשר: ${x}`,pinShort:'4 ספרות',locale:'he-IL',bravo:'כל הכבוד!'}
+pinSum:'🔐 קוד הורה (אבא / אמא)',pinL:'הקוד פותח את מצב ההורה לכל הילדים. 4 ספרות.',save:'לשמור',adjT:'להוסיף או להוריד כוכבים',add:'אישור',exit:'לצאת ממצב אבא',saved:'נשמר',nameHint:'אבא: לפתוח 🔒 כדי לכתוב את השם שלה.',
+earned:n=>`${n} כוכבים מההתחלה`,rsT:'לאפס הכול',rsTxt:'מוחק את כל הכוכבים, הפרסים, התיקונים והקופסה. השם, הקוד והשפה נשארים.',rsBtn:'לאפס הכול',rsQ:'לאפס הכול?',rsQ2:'הצנצנת חוזרת ל-0 כוכבים. אפשר לבטל מיד אחרי.',rsDone:'הכול אופס',bkT:'גיבוי',bkTxtL:'הכוכבים נשמרים בטלפון הזה. מדי פעם מעתיקים את הגיבוי ומדביקים אותו בפתקים. כדי לשחזר, מדביקים כאן ולוחצים שחזור.',bkMake:'להעתיק גיבוי',bkLoad:'שחזור',bad:'קוד לא תקין',profT:'הפרופיל של הילד',kidCodeP:'קוד (4 ספרות)',kidCodeHelp:'קוד של הילד: 4 ספרות. ריק = בלי קוד.',kidDel:'למחוק את הפרופיל',newT:'משימה חדשה',newR:'פרס חדש',emoT:'לבחור אימוג׳י',emoP:'אימוג׳י אחר',whoT:'מי את/ה?',parentBtn:'אבא / אמא',kidCodeT:x=>`הקוד של ${x}`,newKid:'ילד חדש',addKid:'+ ילד',delQ:x=>`למחוק את „${x}”?`,delP:'אפשר לבטל מיד אחרי.',delBtn:'למחוק',kidDelQ:x=>`למחוק את הפרופיל של ${x}?`,kidDelP:'כל הכוכבים שלו יימחקו.',lastKid:'צריך להשאיר לפחות פרופיל אחד',sumT:n=>`📋 משימות (${n})`,sumR:n=>`🎁 פרסים (${n})`,mgT:'משימות',rwT:'פרסים',addBtn:'להוסיף',nameP:'שם',ptsP:'נקודות',costP:'מחיר',resetDef:'להחזיר משימות ופרסים מקוריים',confirmBuy:x=>`אבא מאשר: ${x}`,pinShort:'4 ספרות',locale:'he-IL',bravo:'כל הכבוד!'}
 };
 
 const $=i=>document.getElementById(i);
@@ -531,7 +533,8 @@ let askFn=null;
 function ask(title,text,yes,fn){$('askT').textContent=title;$('askP').textContent=text;$('askYes').textContent=yes;askFn=fn;$('askOv').hidden=false}
 const EMOS='⭐🌟🛏️👗👕🧦👟🪥🛁🧺🧸📚✏️🎒🍽️🍳🥗🧹🧽🪴🐶🐱🏠🗑️🛒💛🎵📖🧩🎨🚲⚽🎁🍦🍿🍕🎂📺🌙🎡👭🎮🍫🦄🌈🐻🦊🐰👧👦🙂😎👑'.match(/\p{Extended_Pictographic}\uFE0F?/gu)||[];
 let emoTarget=null;
-function openEmo(id){emoTarget=id;$('emoIn').value='';$('emoG').innerHTML=EMOS.map(e=>`<button type="button" data-pick="${e}">${e}</button>`).join('');$('emoOv').hidden=false}
+const KIDEMO=['👧','👦','🧒','👶','👸','🤴','🧚','🦸','🧙','🥷','🐱','🐶','🦄','🐻','🦊','🐰','🐼','🦁'];
+function openEmo(id){emoTarget=id;$('emoIn').value='';$('emoG').innerHTML=(id==='avBtn'?[...new Set([...KIDEMO,...EMOS])]:EMOS).map(e=>`<button type="button" data-pick="${e}">${e}</button>`).join('');$('emoOv').hidden=false}
 function showWho(){if(G.order.length===1&&!G.kids[G.order[0]].cfg.code){$('whoOv').hidden=true;return}
  $('whoG').innerHTML=G.order.map(id=>`<button type="button" data-who="${esc(id)}"><b>${esc(kav(id))}</b>${esc(kname(id))}</button>`).join('')+`<button type="button" class="par" data-who="parent"><b>🔒</b>${esc(L().parentBtn)}</button>`;
  $('whoOv').hidden=false}
@@ -592,8 +595,9 @@ document.addEventListener('click',e=>{
  if(e.target.closest('#kidAdd')&&dad){const id='k'+Date.now();G.kids[G.cur]=S;G.kids[id]=blank();G.kids[id].cfg.name=L().newKid;G.order.push(id);useKid(id);tab='rules';fillProf();render();return}
 });
 $('pinSave').onclick=()=>{const v=$('pinNew').value.trim();if(!/^\d{4}$/.test(v)){toast(L().pinShort);return}G.pin=v;lsSave();$('pinNew').value='';toast(L().saved)};
-$('adjGo').onclick=()=>{const v=parseInt($('adjAmt').value,10);if(!v)return;const id='a'+Date.now();
- if(put('adjust/'+id,{id,d:v,why:$('adjWhy').value.trim().slice(0,60),at:Date.now()})){$('adjAmt').value='';$('adjWhy').value='';toast(L().saved,L().undo,()=>put('adjust/'+id,null))}};
+$('adjAmt').innerHTML=Array.from({length:50},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
+$('adjGo').onclick=()=>{const v=parseInt($('adjAmt').value,10)*parseInt($('adjSign').value,10);if(!v)return;const id='a'+Date.now();
+ if(put('adjust/'+id,{id,d:v,why:$('adjWhy').value.trim().slice(0,60),at:Date.now()})){$('adjAmt').value='1';$('adjSign').value='1';$('adjWhy').value='';toast(L().saved,L().undo,()=>put('adjust/'+id,null))}};
 
 /* start */
 render();
