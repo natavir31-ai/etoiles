@@ -187,6 +187,12 @@ main{padding-top:18px;padding-bottom:max(60px,calc(env(safe-area-inset-bottom,0p
 .f input{flex:1 1 140px;font-size:16px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:0 12px}
 .f input[type=number]{flex:0 1 100px}
 #adjL{list-style:none;padding:0;margin:8px 0 0;color:var(--muted);font-size:15px}
+.mg{list-style:none;padding:0;margin:0 0 10px}
+.mg li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.mg li span{flex:1}
+.mg input{width:76px;font-size:16px;min-height:40px;border-radius:10px;border:2px solid var(--line);background:var(--bg);padding:0 8px}
+.mg button{width:40px;min-height:40px;border-radius:10px;background:var(--bg);border:2px solid var(--line);font-weight:700}
+select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:inherit;padding:0 8px}
 </style>
 <section id="rules" role="tabpanel" hidden>
  <div class="set" id="settings" hidden>
@@ -198,6 +204,13 @@ main{padding-top:18px;padding-bottom:max(60px,calc(env(safe-area-inset-bottom,0p
   <h4 data-t="adjT">Ajouter ou retirer des étoiles</h4>
   <div class="f"><input id="adjAmt" type="number" step="1" placeholder="+5 ou -3"><input id="adjWhy" maxlength="60" placeholder="Pourquoi"><button class="btn" id="adjGo" type="button" data-t="add">Valider</button></div>
   <ul id="adjL"></ul>
+  <h4 data-t="mgT">Missions</h4>
+  <ul class="mg" id="mgT"></ul>
+  <div class="f"><input id="ntE" maxlength="4" placeholder="⭐" style="flex:0 1 64px;text-align:center"><input id="ntN" maxlength="50" data-tp="nameP"><input id="ntP" type="number" min="1" max="50" value="1" style="flex:0 1 80px"><select id="ntG"></select><button class="btn" id="ntAdd" type="button" data-t="addBtn">Ajouter</button></div>
+  <h4 data-t="rwT">Cadeaux</h4>
+  <ul class="mg" id="mgR"></ul>
+  <div class="f"><input id="nrE" maxlength="4" placeholder="🎁" style="flex:0 1 64px;text-align:center"><input id="nrN" maxlength="50" data-tp="nameP"><input id="nrC" type="number" min="1" max="9999" value="50" style="flex:0 1 90px"><button class="btn" id="nrAdd" type="button" data-t="addBtn">Ajouter</button></div>
+  <div class="btns"><button class="btn alt" id="mgDef" type="button" data-t="resetDef">Revenir aux listes de départ</button></div>
   <h4 data-t="rsT">Remettre à zéro</h4>
   <p style="margin:0 0 8px;color:var(--muted);font-size:15px" data-t="rsTxt">Efface toutes les étoiles, les récompenses, les corrections et le bac. Le prénom, le code et la langue restent.</p>
   <div class="btns"><button class="btn" id="rsGo" type="button" style="background:#b3261e" data-t="rsBtn">Tout remettre à zéro</button></div>
@@ -262,7 +275,7 @@ if(ok)g.remove();else{
 
 <script>
 {
-const TASKS=[
+const DEF_T=[
  {id:'m1',g:'m',e:'🛏️',p:1,fr:'Faire mon lit',he:'לסדר את המיטה'},
  {id:'m2',g:'m',e:'👗',p:1,fr:"M'habiller toute seule",he:'להתלבש לבד'},
  {id:'m3',g:'m',e:'🪥',p:1,fr:'Me brosser les dents',he:'לצחצח שיניים'},
@@ -282,7 +295,7 @@ const TASKS=[
  {id:'b5',g:'b',e:'🪴',p:1,fr:'Arroser les plantes',he:'להשקות את העציצים'},
  {id:'b7',g:'b',e:'💛',p:2,fr:"Aider sans qu'on me le demande",he:'לעזור בלי שמבקשים ממני'}
 ];
-const REW=[
+const DEF_R=[
  {id:'r3',e:'📺',c:30,fr:"15 minutes d'écran en plus",he:'עוד 15 דקות מסך'},
  {id:'r4',e:'🌙',c:40,fr:'Me coucher 15 minutes plus tard',he:'ללכת לישון 15 דקות מאוחר יותר'},
  {id:'r5',e:'🍕',c:50,fr:'Choisir le dîner',he:'לבחור את ארוחת הערב'},
@@ -306,7 +319,7 @@ hist:'Mes récompenses',none:'Pas encore de récompense. Bientôt !',goalBtn:'Ob
 saveErr:'Pas sauvegardé, réessaie',localNote:'Sauvegardé seulement sur cet appareil.',slow:'Connexion lente… patiente un peu.',pinT:'Code de papa',pinBad:'Mauvais code',ok:'OK',cancel:'Annuler',undo:'Annuler',
 bought:x=>`Récompense : ${x} !`,poor:"Pas encore assez d'étoiles",parentOn:'Mode papa activé',prev:'Jour précédent',next:'Jour suivant',kidRulesT:'Mes règles',setT:'Réglages',nameL:'Prénom',
 pinL:'Nouveau code (4 chiffres)',save:'Enregistrer',adjT:'Ajouter ou retirer des étoiles',add:'Valider',exit:'Quitter le mode papa',saved:'Enregistré',nameHint:'Papa : ouvre 🔒 pour écrire son prénom.',
-earned:n=>`${n} étoiles gagnées depuis le début`,rsT:'Remettre à zéro',rsTxt:'Efface toutes les étoiles, les récompenses, les corrections et le bac. Le prénom, le code et la langue restent.',rsBtn:'Tout remettre à zéro',rsQ:'Tout remettre à zéro ?',rsQ2:'Le bocal repart à 0 étoile. Tu pourras annuler juste après.',rsDone:'Tout est remis à zéro',bkT:'Sauvegarde',bkTxtL:'Les étoiles sont gardées sur ce téléphone. De temps en temps, copie la sauvegarde et colle le texte dans tes notes. Pour récupérer, colle-le ici puis Restaurer.',bkMake:'Copier la sauvegarde',bkLoad:'Restaurer',bad:'Code invalide',confirmBuy:x=>`Papa confirme : ${x}`,pinShort:'4 chiffres',locale:'fr-FR',bravo:'Bravo !'},
+earned:n=>`${n} étoiles gagnées depuis le début`,rsT:'Remettre à zéro',rsTxt:'Efface toutes les étoiles, les récompenses, les corrections et le bac. Le prénom, le code et la langue restent.',rsBtn:'Tout remettre à zéro',rsQ:'Tout remettre à zéro ?',rsQ2:'Le bocal repart à 0 étoile. Tu pourras annuler juste après.',rsDone:'Tout est remis à zéro',bkT:'Sauvegarde',bkTxtL:'Les étoiles sont gardées sur ce téléphone. De temps en temps, copie la sauvegarde et colle le texte dans tes notes. Pour récupérer, colle-le ici puis Restaurer.',bkMake:'Copier la sauvegarde',bkLoad:'Restaurer',bad:'Code invalide',mgT:'Missions',rwT:'Cadeaux',addBtn:'Ajouter',nameP:'Nom',ptsP:'Points',costP:'Prix',resetDef:'Revenir aux listes de départ',confirmBuy:x=>`Papa confirme : ${x}`,pinShort:'4 chiffres',locale:'fr-FR',bravo:'Bravo !'},
 he:{title:'המשימות של',parent:'אבא',stars:'כוכבים בצנצנת שלי',today:'היום',shop:'חנות',rules:'כללים',gm:'בבוקר',ga:'אחרי בית הספר',gs:'בערב',gb:'משימות בונוס',gbSub:'כדי להרוויח עוד',
 prog:(n,t)=>`${n} מתוך ${t} משימות`,perfect:'יום מושלם! עוד 2 כוכבים בונוס',perfHint:n=>`עוד ${n} ויש יום מושלם (+2 ⭐)`,check:'אבא בודק בערב',
 exch:'להחליף',ask:'לבקש מאבא',missing:n=>`עוד ${n} ⭐`,goalTo:(n,x)=>`עוד ${n} ⭐ עד: ${x}`,goalOk:x=>`אפשר לקבל: ${x}!`,
@@ -315,23 +328,25 @@ hist:'הפרסים שלי',none:'עוד אין פרסים. בקרוב!',goalBtn:
 saveErr:'לא נשמר, נסו שוב',localNote:'נשמר רק במכשיר הזה.',slow:'החיבור איטי… עוד רגע.',pinT:'הקוד של אבא',pinBad:'קוד שגוי',ok:'אישור',cancel:'ביטול',undo:'ביטול',
 bought:x=>`פרס: ${x}!`,poor:'עוד אין מספיק כוכבים',parentOn:'מצב אבא פעיל',prev:'יום קודם',next:'יום הבא',kidRulesT:'הכללים שלי',setT:'הגדרות',nameL:'שם',
 pinL:'קוד חדש (4 ספרות)',save:'לשמור',adjT:'להוסיף או להוריד כוכבים',add:'אישור',exit:'לצאת ממצב אבא',saved:'נשמר',nameHint:'אבא: לפתוח 🔒 כדי לכתוב את השם שלה.',
-earned:n=>`${n} כוכבים מההתחלה`,rsT:'לאפס הכול',rsTxt:'מוחק את כל הכוכבים, הפרסים, התיקונים והקופסה. השם, הקוד והשפה נשארים.',rsBtn:'לאפס הכול',rsQ:'לאפס הכול?',rsQ2:'הצנצנת חוזרת ל-0 כוכבים. אפשר לבטל מיד אחרי.',rsDone:'הכול אופס',bkT:'גיבוי',bkTxtL:'הכוכבים נשמרים בטלפון הזה. מדי פעם מעתיקים את הגיבוי ומדביקים אותו בפתקים. כדי לשחזר, מדביקים כאן ולוחצים שחזור.',bkMake:'להעתיק גיבוי',bkLoad:'שחזור',bad:'קוד לא תקין',confirmBuy:x=>`אבא מאשר: ${x}`,pinShort:'4 ספרות',locale:'he-IL',bravo:'כל הכבוד!'}
+earned:n=>`${n} כוכבים מההתחלה`,rsT:'לאפס הכול',rsTxt:'מוחק את כל הכוכבים, הפרסים, התיקונים והקופסה. השם, הקוד והשפה נשארים.',rsBtn:'לאפס הכול',rsQ:'לאפס הכול?',rsQ2:'הצנצנת חוזרת ל-0 כוכבים. אפשר לבטל מיד אחרי.',rsDone:'הכול אופס',bkT:'גיבוי',bkTxtL:'הכוכבים נשמרים בטלפון הזה. מדי פעם מעתיקים את הגיבוי ומדביקים אותו בפתקים. כדי לשחזר, מדביקים כאן ולוחצים שחזור.',bkMake:'להעתיק גיבוי',bkLoad:'שחזור',bad:'קוד לא תקין',mgT:'משימות',rwT:'פרסים',addBtn:'להוסיף',nameP:'שם',ptsP:'נקודות',costP:'מחיר',resetDef:'לחזור לרשימות המקוריות',confirmBuy:x=>`אבא מאשר: ${x}`,pinShort:'4 ספרות',locale:'he-IL',bravo:'כל הכבוד!'}
 };
 
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const fromKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
-const ESS=TASKS.filter(t=>t.g!=='b');
+let TASKS=DEF_T,REW=DEF_R;
+const ess=()=>TASKS.filter(t=>t.g!=='b');
+const sync=()=>{TASKS=Array.isArray(S.cfg.tasks)?S.cfg.tasks:DEF_T;REW=(Array.isArray(S.cfg.rews)?S.cfg.rews:DEF_R).slice().sort((a,b)=>a.c-b.c)};
 
 let S={cfg:{},bac:0,days:{},spends:{},adj:{}};
 let mode='load',db=null,dad=false,tab='today',viewKey=key(new Date()),loaded=false;
 const LS='missions-etoiles-v1';
 const lang=()=>S.cfg.lang==='fr'?'fr':'he';
 const L=()=>T[lang()];
-const nm=o=>o[lang()];
+const nm=o=>o[lang()]||o.he||o.fr||'';
 
-function dayPts(d){if(!d||!d.done)return 0;let p=0;for(const v of Object.values(d.done))p+=Number(v)||0;if(ESS.every(t=>d.done[t.id]))p+=2;return p}
+function dayPts(d){sync();if(!d||!d.done)return 0;let p=0;for(const v of Object.values(d.done))p+=Number(v)||0;if(ess().every(t=>d.done[t.id]))p+=2;return p}
 function totals(){
  let earned=0,bal=0;
  for(const d of Object.values(S.days)){const p=dayPts(d);earned+=p;bal+=p}
@@ -374,6 +389,7 @@ const SPOTS=[];for(let row=0;row<6;row++)for(let c=0;c<4;c++)SPOTS.push([50+c*20
 
 /* render */
 function render(){
+ sync();
  const t=L(),he=lang()==='he';
  document.documentElement.lang=he?'he':'fr';document.documentElement.dir=he?'rtl':'ltr';
  for(const el of document.querySelectorAll('[data-t]')){const v=t[el.dataset.t];if(typeof v==='string')el.textContent=v}
@@ -404,11 +420,11 @@ function render(){
  $('prev').hidden=!dad;$('next').hidden=!dad||viewKey>=tk;
  $('prev').textContent=he?'›':'‹';$('next').textContent=he?'‹':'›';
  $('prev').setAttribute('aria-label',t.prev);$('next').setAttribute('aria-label',t.next);
- const ndone=ESS.filter(x=>dn[x.id]).length;
- $('prog').textContent=t.prog(ndone,ESS.length)+' · ⭐ '+dayPts(d);
- $('pbar').style.width=ndone/ESS.length*100+'%';
- $('perf').textContent=ndone===ESS.length?'🎉 '+t.perfect:t.perfHint(ESS.length-ndone);
- $('perf').style.background=ndone===ESS.length?'':'var(--soft)';$('perf').style.color=ndone===ESS.length?'':'var(--ink)';
+ const ndone=ess().filter(x=>dn[x.id]).length;
+ $('prog').textContent=t.prog(ndone,ess().length)+' · ⭐ '+dayPts(d);
+ $('pbar').style.width=ndone/ess().length*100+'%';
+ $('perf').textContent=ndone===ess().length?'🎉 '+t.perfect:t.perfHint(ess().length-ndone);
+ $('perf').style.background=ndone===ess().length?'':'var(--soft)';$('perf').style.color=ndone===ess().length?'':'var(--ink)';
  $('groups').innerHTML=Object.entries(GR).map(([g,[lab,ic]])=>`<div class="grp"><h3>${ic} ${esc(t[lab])}${g==='b'?`<small>${esc(t.gbSub)}</small>`:''}</h3><div class="grid">`+
   TASKS.filter(x=>x.g===g).map(x=>{const on=!!dn[x.id],lk=x.dad&&!dad;return `<button type="button" class="task${lk?' lk':''}" data-task="${x.id}" aria-pressed="${on}"><span class="e">${x.e}</span><span class="l">${esc(nm(x))}${x.dad?`<small>🔒 ${esc(t.check)}</small>`:''}</span><span class="p">+${x.p} ⭐</span><span class="ck">${on?'✓':''}</span></button>`}).join('')+`</div></div>`).join('');
  $('bacTxt').textContent=t.bacTxt(S.bac);$('bacBtns').hidden=!dad;$('bacOut').disabled=!S.bac;
@@ -422,6 +438,12 @@ function render(){
 
  /* rules */
  $('settings').hidden=!dad;
+ if(dad){
+  $('mgT').innerHTML=TASKS.map(x=>`<li><span>${esc(x.e||'')} ${esc(nm(x))} <small style="color:var(--muted)">· ${esc(t[GR[x.g]?GR[x.g][0]:'gb'])}</small></span><input type="number" min="1" max="50" value="${Number(x.p)||1}" data-pt="${esc(x.id)}" aria-label="${esc(t.ptsP)}"><button type="button" data-delt="${esc(x.id)}" aria-label="✕">✕</button></li>`).join('');
+  $('mgR').innerHTML=REW.map(x=>`<li><span>${esc(x.e||'')} ${esc(nm(x))}</span><input type="number" min="1" max="9999" value="${Number(x.c)||1}" data-pc="${esc(x.id)}" aria-label="${esc(t.costP)}"><button type="button" data-delr="${esc(x.id)}" aria-label="✕">✕</button></li>`).join('');
+  const gs=$('ntG');if(!gs.options.length||gs.dataset.l!==lang()){gs.dataset.l=lang();gs.innerHTML=Object.entries(GR).map(([g,[lab]])=>`<option value="${g}">${esc(t[lab])}</option>`).join('')}
+  for(const el of document.querySelectorAll('[data-tp]'))el.placeholder=t[el.dataset.tp];
+ }
  const ad=Object.values(S.adj).sort((a,b)=>b.at-a.at).slice(0,5);
  $('adjL').innerHTML=ad.map(a=>`<li>${(a.d>0?'+':'')+esc(a.d)} ⭐ · ${esc(a.why||'')}</li>`).join('');
 }
@@ -444,13 +466,13 @@ function toggle(id,el){
  const x=TASKS.find(t=>t.id===id);if(!x)return;
  if(x.dad&&!dad){toast('🔒 '+L().check);return}
  const k=viewKey,cur=S.days[k]||{id:k,done:{}};
- const done={...(cur.done||{})};const was=ESS.every(t=>done[t.id]);
+ const done={...(cur.done||{})};const was=ess().every(t=>done[t.id]);
  if(done[id])delete done[id];else done[id]=x.p;
  if(!put('days/'+k,{id:k,done}))return;
  if(done[id]){
   const card=document.querySelector(`[data-task="${id}"]`);
   if(card){const f=document.createElement('span');f.className='fly';f.textContent='+'+x.p+' ⭐';card.appendChild(f);setTimeout(()=>f.remove(),900)}
-  if(!was&&ESS.every(t=>done[t.id]))toast('🎉 '+L().perfect);
+  if(!was&&ess().every(t=>done[t.id]))toast('🎉 '+L().perfect);
  }
 }
 document.addEventListener('click',e=>{
@@ -481,6 +503,19 @@ render();
 mode='local';lsLoad();loaded=true;clearTimeout(slowT);render();try{history.scrollRestoration='manual'}catch(e){}window.scrollTo(0,0);
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update())}catch(e){}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+const saveT=a=>put('state/config',{...S.cfg,tasks:a});
+const saveR=a=>put('state/config',{...S.cfg,rews:a});
+document.addEventListener('change',e=>{if(!dad)return;
+ const pt=e.target.closest('[data-pt]');if(pt){const v=Math.max(1,Math.min(50,parseInt(pt.value,10)||1));saveT(TASKS.map(x=>x.id===pt.dataset.pt?{...x,p:v}:x))}
+ const pc=e.target.closest('[data-pc]');if(pc){const v=Math.max(1,Math.min(9999,parseInt(pc.value,10)||1));saveR(REW.map(x=>x.id===pc.dataset.pc?{...x,c:v}:x))}});
+document.addEventListener('click',e=>{if(!dad)return;
+ const dt=e.target.closest('[data-delt]');if(dt){const old=TASKS;saveT(TASKS.filter(x=>x.id!==dt.dataset.delt));toast(L().saved,L().undo,()=>saveT(old))}
+ const dr=e.target.closest('[data-delr]');if(dr){const old=REW;saveR(REW.filter(x=>x.id!==dr.dataset.delr));toast(L().saved,L().undo,()=>saveR(old))}});
+$('ntAdd').onclick=()=>{const n=$('ntN').value.trim();if(!n)return;const p=Math.max(1,Math.min(50,parseInt($('ntP').value,10)||1));
+ saveT([...TASKS,{id:'t'+Date.now(),g:$('ntG').value,e:$('ntE').value.trim()||'⭐',p,fr:n,he:n}]);$('ntN').value='';$('ntE').value='';toast(L().saved)};
+$('nrAdd').onclick=()=>{const n=$('nrN').value.trim();if(!n)return;const c=Math.max(1,Math.min(9999,parseInt($('nrC').value,10)||1));
+ saveR([...REW,{id:'r'+Date.now(),e:$('nrE').value.trim()||'🎁',c,fr:n,he:n}]);$('nrN').value='';$('nrE').value='';toast(L().saved)};
+$('mgDef').onclick=()=>{const o={...S.cfg};const old={tasks:o.tasks,rews:o.rews};delete o.tasks;delete o.rews;put('state/config',o);toast(L().saved,L().undo,()=>put('state/config',{...S.cfg,...old}))};
 $('rsGo').onclick=()=>{$('rsOv').hidden=false};
 $('rsNo').onclick=()=>{$('rsOv').hidden=true};
 $('rsYes').onclick=()=>{$('rsOv').hidden=true;const old=JSON.stringify(S);try{localStorage.setItem('etoiles-avant-reset',old)}catch(e){}
