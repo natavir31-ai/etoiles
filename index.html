@@ -33,7 +33,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 <body>
 
 <style>
-header{background:var(--coral);color:#fff;padding-top:max(14px,env(safe-area-inset-top,0px));padding-bottom:24px}
+header{background:var(--coral);color:#fff;padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:24px}
 .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .top h1{font-size:clamp(26px,6vw,40px);flex:1 1 220px}
 .pill{background:rgba(255,255,255,.22);border-radius:999px;padding:0 16px;font-weight:700;color:#fff}
@@ -53,8 +53,8 @@ header{background:var(--coral);color:#fff;padding-top:max(14px,env(safe-area-ins
   <div class="top">
    <h1><span data-t="title">Les missions de</span> <span id="kav"></span> <span id="kname">ma championne</span></h1>
    <button class="pill" id="lang" type="button">עברית</button>
+   <button class="pill" id="who" type="button" aria-label="Changer de profil" title="Changer de profil"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-5px"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 6h5m0 0-2-2m2 2-2 2M21 14h-5m0 0 2-2m-2 2 2 2"/></svg></button>
    <button class="pill" id="lock" type="button">🔒 <span data-t="parent">Papa</span></button>
-   <button class="pill" id="who" type="button" aria-label="Profils">👥</button>
   </div>
   <div class="hero">
    <svg id="jar" viewBox="0 0 160 210" role="img" aria-label="Bocal à étoiles">
@@ -206,7 +206,7 @@ main{padding-top:18px;padding-bottom:max(60px,calc(env(safe-area-inset-bottom,0p
 .emo{width:56px;min-height:44px;font-size:26px;border-radius:12px;border:2px solid var(--line);background:var(--bg);flex:none}
 .eg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-height:50vh;overflow:auto}
 .eg button{font-size:28px;min-height:48px;border-radius:12px;background:var(--soft)}
-.who{position:fixed;inset:0;z-index:40;background:#ff6b4a;color:#fff;overflow:auto;padding:max(24px,env(safe-area-inset-top,0px)) 20px 32px}
+.who{position:fixed;inset:0;z-index:40;background:#ff6b4a;color:#fff;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 36px) 20px 32px}
 .who h1{font-size:34px;text-align:center;margin:20px 0 24px}
 .wg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;max-width:640px;margin:0 auto}
 .wg button{background:#fff;color:#2b1d1a;border-radius:22px;min-height:150px;display:grid;place-items:center;gap:6px;padding:14px;font-family:Fredoka,sans-serif;font-weight:600;font-size:22px}
@@ -535,7 +535,7 @@ const EMOS='⭐🌟🛏️👗👕🧦👟🪥🛁🧺🧸📚✏️🎒🍽️�
 let emoTarget=null;
 const KIDEMO=['👧','👦','🧒','👶','👸','🤴','🧚','🦸','🧙','🥷','🐱','🐶','🦄','🐻','🦊','🐰','🐼','🦁'];
 function openEmo(id){emoTarget=id;$('emoIn').value='';$('emoG').innerHTML=(id==='avBtn'?[...new Set([...KIDEMO,...EMOS])]:EMOS).map(e=>`<button type="button" data-pick="${e}">${e}</button>`).join('');$('emoOv').hidden=false}
-function showWho(){if(G.order.length===1&&!G.kids[G.order[0]].cfg.code){$('whoOv').hidden=true;return}
+function showWho(force){if(!force&&G.order.length===1&&!G.kids[G.order[0]].cfg.code){$('whoOv').hidden=true;return}
  $('whoG').innerHTML=G.order.map(id=>`<button type="button" data-who="${esc(id)}"><b>${esc(kav(id))}</b>${esc(kname(id))}</button>`).join('')+`<button type="button" class="par" data-who="parent"><b>🔒</b>${esc(L().parentBtn)}</button>`;
  $('whoOv').hidden=false}
 function toggle(id,el){
@@ -564,7 +564,7 @@ $('next').onclick=()=>{const d=fromKey(viewKey);d.setDate(d.getDate()+1);if(key(
 $('bacAdd').onclick=()=>put('state/bac',{count:S.bac+1});
 $('bacOut').onclick=()=>{if(S.bac)put('state/bac',{count:S.bac-1})};
 $('lock').onclick=()=>{if(dad){dad=false;viewKey=key(new Date());render();return}pendingBuy=null;openPin('parent')};
-$('who').onclick=()=>{dad=false;tab='today';render();showWho()};
+$('who').onclick=()=>{dad=false;tab='today';render();showWho(true)};
 // Auto-submit as soon as the 4th digit is typed
 $('pinIn').addEventListener('input',e=>{if(e.target.value.length>=4)$('pinF').requestSubmit()});
 $('pinX').onclick=()=>{$('pinOv').hidden=true;pendingBuy=null};
