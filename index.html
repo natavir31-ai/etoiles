@@ -182,6 +182,8 @@ main{padding-top:18px;padding-bottom:max(60px,calc(env(safe-area-inset-bottom,0p
 .mg{list-style:none;padding:0;margin:0 0 10px}
 .mg li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
 .mg li span{flex:1}
+.mg .nmw{display:flex;align-items:center;gap:6px;min-width:0}
+.mg input.nm{width:100%;min-width:0;flex:1}
 .mg input{width:76px;font-size:16px;min-height:40px;border-radius:10px;border:2px solid var(--line);background:var(--bg);padding:0 8px}
 .mg button{width:40px;min-height:40px;border-radius:10px;background:var(--bg);border:2px solid var(--line);font-weight:700}
 .kbar{display:flex;gap:8px;flex-wrap:wrap;padding-top:12px}
@@ -561,8 +563,8 @@ function render(){
  $('settings').hidden=!dad;
  if(dad){
   $('sumT').textContent=t.sumT(TASKS.length);$('sumR').textContent=t.sumR(REW.length);
-  $('mgT').innerHTML=Object.entries(GR).map(([g,[lab]])=>{const xs=TASKS.filter(x=>x.g===g);return xs.length?`<li style="border:0;padding-top:12px"><b style="color:var(--hot)">${esc(t[lab])}</b></li>`+xs.map(x=>`<li><span>${esc(x.e||'')} ${esc(nm(x))}</span><input type="number" min="1" max="50" value="${Number(x.p)||1}" data-pt="${esc(x.id)}" aria-label="${esc(t.ptsP)}"><button type="button" data-delt="${esc(x.id)}" aria-label="${esc(t.delBtn)}">✕</button></li>`).join(''):''}).join('');
-  $('mgR').innerHTML=REW.map(x=>`<li><span>${esc(x.e||'')} ${esc(nm(x))}</span><input type="number" min="1" max="9999" value="${Number(x.c)||1}" data-pc="${esc(x.id)}" aria-label="${esc(t.costP)}"><button type="button" data-delr="${esc(x.id)}" aria-label="${esc(t.delBtn)}">✕</button></li>`).join('');
+  $('mgT').innerHTML=Object.entries(GR).map(([g,[lab]])=>{const xs=TASKS.filter(x=>x.g===g);return xs.length?`<li style="border:0;padding-top:12px"><b style="color:var(--hot)">${esc(t[lab])}</b></li>`+xs.map(x=>`<li><span class="nmw">${esc(x.e||'')} <input class="nm" maxlength="50" value="${esc(nm(x))}" data-tn="${esc(x.id)}" aria-label="${esc(t.nameP)}"></span><input type="number" min="1" max="50" value="${Number(x.p)||1}" data-pt="${esc(x.id)}" aria-label="${esc(t.ptsP)}"><button type="button" data-delt="${esc(x.id)}" aria-label="${esc(t.delBtn)}">✕</button></li>`).join(''):''}).join('');
+  $('mgR').innerHTML=REW.map(x=>`<li><span class="nmw">${esc(x.e||'')} <input class="nm" maxlength="50" value="${esc(nm(x))}" data-rn="${esc(x.id)}" aria-label="${esc(t.nameP)}"></span><input type="number" min="1" max="9999" value="${Number(x.c)||1}" data-pc="${esc(x.id)}" aria-label="${esc(t.costP)}"><button type="button" data-delr="${esc(x.id)}" aria-label="${esc(t.delBtn)}">✕</button></li>`).join('');
   const gs=$('ntG');if(!gs.options.length||gs.dataset.l!==lang()){gs.dataset.l=lang();gs.innerHTML=Object.entries(GR).map(([g,[lab]])=>`<option value="${g}">${esc(t[lab])}</option>`).join('')}
   for(const el of document.querySelectorAll('[data-tp]'))el.placeholder=t[el.dataset.tp];
  }
@@ -700,6 +702,8 @@ const saveT=a=>put('state/config',{...S.cfg,tasks:a});
 const saveR=a=>put('state/config',{...S.cfg,rews:a});
 document.addEventListener('change',e=>{if(!dad)return;
  const pt=e.target.closest('[data-pt]');if(pt){const v=Math.max(1,Math.min(50,parseInt(pt.value,10)||1));saveT(TASKS.map(x=>x.id===pt.dataset.pt?{...x,p:v}:x))}
+ const tn=e.target.closest('[data-tn]');if(tn){const v=tn.value.trim().slice(0,50);if(v){const l=lang();saveT(TASKS.map(x=>x.id===tn.dataset.tn?{...x,[l]:v}:x));toast(L().saved)}else render()}
+ const rn=e.target.closest('[data-rn]');if(rn){const v=rn.value.trim().slice(0,50);if(v){const l=lang();saveR(REW.map(x=>x.id===rn.dataset.rn?{...x,[l]:v}:x));toast(L().saved)}else render()}
  const pc=e.target.closest('[data-pc]');if(pc){const v=Math.max(1,Math.min(9999,parseInt(pc.value,10)||1));saveR(REW.map(x=>x.id===pc.dataset.pc?{...x,c:v}:x))}});
 document.addEventListener('click',e=>{if(!dad)return;
  const dt=e.target.closest('[data-delt]');if(dt){const x=TASKS.find(y=>y.id===dt.dataset.delt);if(!x)return;
