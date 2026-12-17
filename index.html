@@ -196,6 +196,13 @@ main{padding-top:18px;padding-bottom:max(60px,calc(env(safe-area-inset-bottom,0p
 .emo{width:56px;min-height:44px;font-size:26px;border-radius:12px;border:2px solid var(--line);background:var(--bg);flex:none}
 .eg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-height:50vh;overflow:auto}
 .eg button{font-size:28px;min-height:48px;border-radius:12px;background:var(--soft)}
+.ob h2{font-size:32px;text-align:center;margin:8px 0 4px}
+.ob input,.ob select{font:inherit;font-size:20px;min-height:54px;border-radius:14px;border:0;padding:0 14px;background:#fff;color:#2b1d1a;width:100%}
+.ob .row{display:grid;grid-template-columns:1fr 110px;gap:10px}
+.ob .big{background:#fff;color:#c33a1c;border-radius:18px;font-weight:700;font-size:22px;min-height:64px;width:100%}
+.ob .ghost{background:rgba(255,255,255,.22);color:#fff;border-radius:18px;font-weight:700;font-size:18px;min-height:52px;width:100%}
+.ob p{margin:0;text-align:center}
+.ob .added{background:rgba(255,255,255,.22);border-radius:14px;padding:8px 14px;font-weight:700}
 .who{position:fixed;inset:0;z-index:40;background:#ff6b4a;color:#fff;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 36px) 20px 32px}
 .who h1{font-size:34px;text-align:center;margin:20px 0 24px}
 .wg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;max-width:640px;margin:0 auto}
@@ -261,6 +268,7 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px
   <div class="f"><button class="btn alt" id="ageX" type="button" data-t="cancel">Annuler</button></div>
  </div>
 </div>
+<div class="who" id="onb" hidden style="z-index:47"><div id="onbBody" style="max-width:420px;margin:0 auto;display:grid;gap:14px"></div></div>
 <div class="ov" id="rsOv" hidden>
  <div class="dlg">
   <h3 data-t="rsQ">Tout remettre à zéro ?</h3>
@@ -299,10 +307,10 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px
 <div id="gate" style="position:fixed;inset:0;z-index:50;background:#ff6b4a;color:#fff;display:grid;place-items:center;padding:24px">
  <form id="gateF" style="display:grid;gap:16px;justify-items:center;width:min(320px,100%)">
   <div style="font-size:64px;line-height:1">⭐</div>
-  <h1 style="font-size:34px;text-align:center">משימות וכוכבים</h1>
-  <input id="gateIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="קוד כניסה" style="width:100%;font-size:32px;text-align:center;letter-spacing:.5em;min-height:60px;border-radius:16px;border:0;color:#2b1d1a;background:#fff">
+  <h1 style="font-size:30px;text-align:center">⭐ Stars · Étoiles · כוכבים</h1>
+  <input id="gateIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Code" style="width:100%;font-size:32px;text-align:center;letter-spacing:.5em;min-height:60px;border-radius:16px;border:0;color:#2b1d1a;background:#fff">
   <p id="gateErr" style="margin:0;min-height:1.5em;font-weight:700"></p>
-  <button type="submit" class="btn" style="width:100%;background:#fff;color:#c33a1c;font-size:20px">כניסה</button>
+  <button type="submit" class="btn" style="width:100%;background:#fff;color:#c33a1c;font-size:20px">OK</button>
  </form>
 </div>
 <script>
@@ -315,7 +323,7 @@ if(ok)g.remove();else{
  document.getElementById('gateF').addEventListener('submit',async e=>{e.preventDefault();const i=document.getElementById('gateIn');
   let good=false;try{good=(await sha(i.value.trim()))===H}catch(err){good=false}
   if(good){try{localStorage.setItem('etoiles-entree','1')}catch(err){}g.remove();window.scrollTo(0,0)}
-  else{document.getElementById('gateErr').textContent='קוד שגוי';i.value=''}});
+  else{document.getElementById('gateErr').textContent='✕';i.value=''}});
  // Auto-submit as soon as the 4th digit is typed
  document.getElementById('gateIn').addEventListener('input',e=>{if(e.target.value.length>=4)document.getElementById('gateF').requestSubmit()});
 }
@@ -388,6 +396,8 @@ const preset=age=>{
  if(age==='16-18')return{tasks:withIds(P_T['16-18'],'t'),rews:rewsFrom(R_TEEN,1.25)};
  return{tasks:null,rews:null};
 };
+const EN={"Faire mon lit": "Make my bed", "M'habiller toute seule": "Get dressed by myself", "Me brosser les dents": "Brush my teeth", "Ranger mes chaussures": "Put my shoes away", "Vider mon cartable et ma boîte à goûter": "Empty my school bag and lunchbox", "Faire mes devoirs": "Do my homework", "Débarrasser mon assiette": "Clear my plate", "5 minutes de rangement dans ma chambre": "5 minutes tidying my room", "Préparer cartable et habits pour demain": "Get my bag and clothes ready for tomorrow", "Douche et dents": "Shower and teeth", "Après la douche : habits au sale et serviette remise à sa place": "After the shower: dirty clothes in the hamper, towel back in place", "Rien ne traîne dans la maison": "Nothing left lying around the house", "Plier le linge avec papa": "Fold laundry with a parent", "Trier les chaussettes par paires": "Match up the socks", "Aider à cuisiner": "Help cook", "Ranger les courses": "Put the groceries away", "Arroser les plantes": "Water the plants", "Préparer ma boîte à goûter pour l'école": "Pack my lunchbox for school", "Aider sans qu'on me le demande": "Help without being asked", "15 minutes d'écran en plus": "15 extra minutes of screen time", "Me coucher 15 minutes plus tard": "Go to bed 15 minutes later", "Choisir le dîner": "Choose dinner", "Soirée film et popcorn": "Movie night with popcorn", "Faire un gâteau avec papa": "Bake a cake with a parent", "Sortie glace ou parc": "Ice cream or park outing", "Inviter une copine": "Invite a friend", "Un petit cadeau": "A small gift", "Une grande sortie de mon choix": "A big outing of my choice", "Aider à faire mon lit": "Help make my bed", "M'habiller (avec un peu d'aide)": "Get dressed (with a little help)", "Ranger mes jouets": "Put my toys away", "Me laver les mains avant de manger": "Wash my hands before eating", "Apporter mon assiette à la cuisine": "Bring my plate to the kitchen", "Mettre mes habits sales dans le panier": "Put my dirty clothes in the hamper", "Arroser les plantes avec papa": "Water the plants with a parent", "Trier les chaussettes": "Sort the socks", "Toilette du matin (dents, visage)": "Morning routine (teeth, face)", "M'habiller et être prêt à l'heure": "Get dressed and be ready on time", "Lire 15 minutes": "Read for 15 minutes", "Mettre mon assiette au lave-vaisselle": "Put my plate in the dishwasher", "10 minutes de rangement dans ma chambre": "10 minutes tidying my room", "Douche, habits au sale, serviette à sa place": "Shower, dirty clothes in the hamper, towel back in place", "Sortir les poubelles": "Take out the trash", "Vider le lave-vaisselle": "Empty the dishwasher", "Plier et ranger mon linge": "Fold and put away my laundry", "Être prêt à l'heure le matin": "Be ready on time in the morning", "Ranger mes affaires en rentrant": "Put my things away when I get home", "Réviser ou lire 20 minutes": "Study or read for 20 minutes", "Mettre mes affaires au lave-vaisselle": "Put my dishes in the dishwasher", "Ma chambre est rangée": "My room is tidy", "Linge sale au panier": "Dirty laundry in the hamper", "Préparer mes affaires pour demain": "Get my things ready for tomorrow", "Passer l’aspirateur": "Vacuum", "Faire une machine à laver": "Run a load of laundry", "Préparer un repas": "Prepare a meal", "Devoirs et révisions": "Homework and studying", "Ma vaisselle est faite": "My dishes are done", "Faire ma lessive": "Do my own laundry", "Ménage (aspirateur, salle de bain)": "Cleaning (vacuum, bathroom)", "Faire les courses": "Do the grocery shopping", "Cuisiner un repas pour la famille": "Cook a meal for the family", "Choisir le goûter": "Choose the snack", "Une histoire en plus": "An extra story", "Aller au parc": "Go to the park", "Soirée film": "Movie night", "Un petit jouet": "A small toy", "30 minutes d'écran en plus": "30 extra minutes of screen time", "Me coucher 1 heure plus tard": "Go to bed 1 hour later", "Choisir le dîner ou commander": "Choose dinner or order in", "Sortie cinéma": "Trip to the cinema", "Inviter des amis": "Invite friends", "Une sortie shopping": "A shopping trip", "Un cadeau de mon choix": "A gift of my choice", "Une grande sortie": "A big outing", "Inviter un ami ou une copine": "Invite a friend"};
+const LVL_EN=['Little helper','Super helper','Champion','Superhero','Legend of the house'];
 const LVL=[[0,'Petite aide','עוזרת קטנה'],[50,'Super aide','עוזרת על'],[150,'Championne','אלופה'],[300,'Super-héroïne','גיבורת על'],[600,'Légende de la maison','האגדה של הבית']];
 const GR={m:['gm','☀️'],a:['ga','🎒'],s:['gs','🌙'],b:['gb','⭐']};
 const KR={fr:['Je coche une mission seulement quand elle est vraiment finie.','Toutes mes missions de la journée = 2 étoiles bonus.',"Un objet qui traîne va dans le bac des oublis. Pour le récupérer, je fais une mini-mission.",'Je choisis ma récompense dans la boutique avec papa.',"Mes étoiles ne s'envolent jamais : je peux économiser pour un gros cadeau."],
@@ -401,7 +411,7 @@ hist:'Mes récompenses',none:'Pas encore de récompense. Bientôt !',goalBtn:'Ob
 saveErr:'Pas sauvegardé, réessaie',localNote:'Sauvegardé seulement sur cet appareil.',slow:'Connexion lente… patiente un peu.',pinT:'Code de papa',pinBad:'Mauvais code',ok:'OK',cancel:'Annuler',undo:'Annuler',
 bought:x=>`Récompense : ${x} !`,poor:"Pas encore assez d'étoiles",parentOn:'Mode papa activé',prev:'Jour précédent',next:'Jour suivant',kidRulesT:'Mes règles',setT:'Réglages',nameL:'Prénom',
 pinSum:'🔐 Code parent (papa / maman)',pinL:'Ce code ouvre le mode parent pour tous les enfants. 4 chiffres.',save:'Enregistrer',adjT:'Ajouter ou retirer des étoiles',add:'Valider',exit:'Quitter le mode papa',saved:'Enregistré',nameHint:'Papa : ouvre 🔒 pour écrire son prénom.',
-earned:n=>`${n} étoiles gagnées depuis le début`,rsT:'Remettre à zéro',rsTxt:'Efface toutes les étoiles, les récompenses, les corrections et le bac. Le prénom, le code et la langue restent.',rsBtn:'Tout remettre à zéro',rsQ:'Tout remettre à zéro ?',rsQ2:'Le bocal repart à 0 étoile. Tu pourras annuler juste après.',rsDone:'Tout est remis à zéro',bkT:'Sauvegarde',bkTxtL:'Les étoiles sont gardées sur ce téléphone. De temps en temps, copie la sauvegarde et colle le texte dans tes notes. Pour récupérer, colle-le ici puis Restaurer.',bkMake:'Copier la sauvegarde',bkLoad:'Restaurer',bad:'Code invalide',profT:"Profil de l'enfant",kidCodeP:'Code (4 chiffres)',kidCodeHelp:"Code de l'enfant : 4 chiffres. Vide = pas de code.",kidDel:'Supprimer ce profil',newT:'Nouvelle mission',newR:'Nouveau cadeau',emoT:'Choisis un emoji',emoP:'Autre emoji',whoT:'Qui es-tu ?',parentBtn:'Papa / Maman',kidCodeT:x=>`Code de ${x}`,newKid:'Nouvel enfant',addKid:'+ Enfant',delQ:x=>`Supprimer « ${x} » ?`,delP:'Tu pourras annuler juste après.',delBtn:'Supprimer',kidDelQ:x=>`Supprimer le profil de ${x} ?`,kidDelP:'Toutes ses étoiles seront effacées.',lastKid:'Il faut garder au moins un profil',sumT:n=>`📋 Missions (${n})`,sumR:n=>`🎁 Cadeaux (${n})`,mgT:'Missions',rwT:'Cadeaux',addBtn:'Ajouter',nameP:'Nom',ptsP:'Points',costP:'Prix',resetDef:'Remettre les missions et cadeaux d\'origine',confirmBuy:x=>`Papa confirme : ${x}`,pinShort:'4 chiffres',locale:'fr-FR',bravo:'Bravo !',whyP:'Pourquoi ?',birthLbl:'Naissance (mois/année)',ageYears:n=>`${n} ans`,ageNew:(nm,a)=>`${nm} a changé de tranche d'âge (${a}). Mettre à jour ses missions et ses cadeaux ?`,ageKeep:'Garder',editTasks:'✏️ Modifier les missions',ageT:'Quel âge a-t-il / elle ?',ageSub:'On prépare des missions et des cadeaux adaptés. Tu pourras tout modifier.',ageLbl:'Tranche d\'âge',ageChg:'Changer de tranche d\'âge ?',ageChgP:'Les missions et les cadeaux seront remplacés par ceux de cette tranche. Les étoiles ne changent pas.',ageY:'Remplacer',ages:{'3-5':'3 à 5 ans','6-8':'6 à 8 ans','9-12':'9 à 12 ans','13-15':'13 à 15 ans','16-18':'16 à 18 ans'}},
+earned:n=>`${n} étoiles gagnées depuis le début`,rsT:'Remettre à zéro',rsTxt:'Efface toutes les étoiles, les récompenses, les corrections et le bac. Le prénom, le code et la langue restent.',rsBtn:'Tout remettre à zéro',rsQ:'Tout remettre à zéro ?',rsQ2:'Le bocal repart à 0 étoile. Tu pourras annuler juste après.',rsDone:'Tout est remis à zéro',bkT:'Sauvegarde',bkTxtL:'Les étoiles sont gardées sur ce téléphone. De temps en temps, copie la sauvegarde et colle le texte dans tes notes. Pour récupérer, colle-le ici puis Restaurer.',bkMake:'Copier la sauvegarde',bkLoad:'Restaurer',bad:'Code invalide',profT:"Profil de l'enfant",kidCodeP:'Code (4 chiffres)',kidCodeHelp:"Code de l'enfant : 4 chiffres. Vide = pas de code.",kidDel:'Supprimer ce profil',newT:'Nouvelle mission',newR:'Nouveau cadeau',emoT:'Choisis un emoji',emoP:'Autre emoji',whoT:'Qui es-tu ?',parentBtn:'Papa / Maman',kidCodeT:x=>`Code de ${x}`,newKid:'Nouvel enfant',addKid:'+ Enfant',delQ:x=>`Supprimer « ${x} » ?`,delP:'Tu pourras annuler juste après.',delBtn:'Supprimer',kidDelQ:x=>`Supprimer le profil de ${x} ?`,kidDelP:'Toutes ses étoiles seront effacées.',lastKid:'Il faut garder au moins un profil',sumT:n=>`📋 Missions (${n})`,sumR:n=>`🎁 Cadeaux (${n})`,mgT:'Missions',rwT:'Cadeaux',addBtn:'Ajouter',nameP:'Nom',ptsP:'Points',costP:'Prix',resetDef:'Remettre les missions et cadeaux d\'origine',confirmBuy:x=>`Papa confirme : ${x}`,pinShort:'4 chiffres',locale:'fr-FR',bravo:'Bravo !',whyP:'Pourquoi ?',birthLbl:'Naissance (mois/année)',ageYears:n=>`${n} ans`,ageNew:(nm,a)=>`${nm} a changé de tranche d'âge (${a}). Mettre à jour ses missions et ses cadeaux ?`,ageKeep:'Garder',editTasks:'✏️ Modifier les missions',ageT:'Quel âge a-t-il / elle ?',ageSub:'On prépare des missions et des cadeaux adaptés. Tu pourras tout modifier.',ageLbl:'Tranche d\'âge',ageChg:'Changer de tranche d\'âge ?',ageChgP:'Les missions et les cadeaux seront remplacés par ceux de cette tranche. Les étoiles ne changent pas.',ageY:'Remplacer',obLangT:'Langue',obParentT:'Comment tu t\'appelles ?',obParentP:'Ton prénom',obCodeL:'Code parent (4 chiffres, facultatif)',obCodeHelp:'Vide = on garde le code par défaut. Tu pourras le changer dans les réglages.',obKidT:'Ajouter un enfant',obKidName:"Prénom de l'enfant",obKidAge:'Âge',obAdded:'Ajouté',obAddKid:'+ Ajouter un autre enfant',obDone:'Commencer',obNext:'Suivant',obNeedName:"Écris le prénom de l'enfant",obBadCode:'Le code doit avoir 4 chiffres',ages:{'3-5':'3 à 5 ans','6-8':'6 à 8 ans','9-12':'9 à 12 ans','13-15':'13 à 15 ans','16-18':'16 à 18 ans'}},
 he:{title:'המשימות של',parent:'אבא',stars:'כוכבים בצנצנת שלי',today:'היום',shop:'חנות',rules:'כללים',gm:'בבוקר',ga:'אחרי בית הספר',gs:'בערב',gb:'משימות בונוס',gbSub:'כדי להרוויח עוד',
 prog:(n,t)=>`${n} מתוך ${t} משימות`,perfect:'יום מושלם! עוד 2 כוכבים בונוס',perfHint:n=>`עוד ${n} ויש יום מושלם (+2 ⭐)`,check:'אבא בודק בערב',
 exch:'להחליף',ask:'לבקש מאבא',missing:n=>`עוד ${n} ⭐`,goalTo:(n,x)=>`עוד ${n} ⭐ עד: ${x}`,goalOk:x=>`אפשר לקבל: ${x}!`,
@@ -410,7 +420,16 @@ hist:'הפרסים שלי',none:'עוד אין פרסים. בקרוב!',goalBtn:
 saveErr:'לא נשמר, נסו שוב',localNote:'נשמר רק במכשיר הזה.',slow:'החיבור איטי… עוד רגע.',pinT:'הקוד של אבא',pinBad:'קוד שגוי',ok:'אישור',cancel:'ביטול',undo:'ביטול',
 bought:x=>`פרס: ${x}!`,poor:'עוד אין מספיק כוכבים',parentOn:'מצב אבא פעיל',prev:'יום קודם',next:'יום הבא',kidRulesT:'הכללים שלי',setT:'הגדרות',nameL:'שם',
 pinSum:'🔐 קוד הורה (אבא / אמא)',pinL:'הקוד פותח את מצב ההורה לכל הילדים. 4 ספרות.',save:'לשמור',adjT:'להוסיף או להוריד כוכבים',add:'אישור',exit:'לצאת ממצב אבא',saved:'נשמר',nameHint:'אבא: לפתוח 🔒 כדי לכתוב את השם שלה.',
-earned:n=>`${n} כוכבים מההתחלה`,rsT:'לאפס הכול',rsTxt:'מוחק את כל הכוכבים, הפרסים והתיקונים. השם, הקוד והשפה נשארים.',rsBtn:'לאפס הכול',rsQ:'לאפס הכול?',rsQ2:'הצנצנת חוזרת ל-0 כוכבים. אפשר לבטל מיד אחרי.',rsDone:'הכול אופס',bkT:'גיבוי',bkTxtL:'הכוכבים נשמרים בטלפון הזה. מדי פעם מעתיקים את הגיבוי ומדביקים אותו בפתקים. כדי לשחזר, מדביקים כאן ולוחצים שחזור.',bkMake:'להעתיק גיבוי',bkLoad:'שחזור',bad:'קוד לא תקין',profT:'הפרופיל של הילד',kidCodeP:'קוד (4 ספרות)',kidCodeHelp:'קוד של הילד: 4 ספרות. ריק = בלי קוד.',kidDel:'למחוק את הפרופיל',newT:'משימה חדשה',newR:'פרס חדש',emoT:'לבחור אימוג׳י',emoP:'אימוג׳י אחר',whoT:'מי את/ה?',parentBtn:'אבא / אמא',kidCodeT:x=>`הקוד של ${x}`,newKid:'ילד חדש',addKid:'+ ילד',delQ:x=>`למחוק את „${x}”?`,delP:'אפשר לבטל מיד אחרי.',delBtn:'למחוק',kidDelQ:x=>`למחוק את הפרופיל של ${x}?`,kidDelP:'כל הכוכבים שלו יימחקו.',lastKid:'צריך להשאיר לפחות פרופיל אחד',sumT:n=>`📋 משימות (${n})`,sumR:n=>`🎁 פרסים (${n})`,mgT:'משימות',rwT:'פרסים',addBtn:'להוסיף',nameP:'שם',ptsP:'נקודות',costP:'מחיר',resetDef:'להחזיר משימות ופרסים מקוריים',confirmBuy:x=>`אבא מאשר: ${x}`,pinShort:'4 ספרות',locale:'he-IL',bravo:'כל הכבוד!',whyP:'למה?',birthLbl:'חודש ושנת לידה',ageYears:n=>`בן/בת ${n}`,ageNew:(nm,a)=>`${nm} עבר/ה לטווח גילאים חדש (${a}). לעדכן את המשימות והפרסים?`,ageKeep:'להשאיר',editTasks:'✏️ לערוך משימות',ageT:'בן/בת כמה?',ageSub:'נכין משימות ופרסים שמתאימים לגיל. אפשר לשנות הכול אחר כך.',ageLbl:'טווח גילאים',ageChg:'להחליף טווח גילאים?',ageChgP:'המשימות והפרסים יוחלפו באלה של הטווח. הכוכבים לא משתנים.',ageY:'להחליף',ages:{'3-5':'גילאי 3 עד 5','6-8':'גילאי 6 עד 8','9-12':'גילאי 9 עד 12','13-15':'גילאי 13 עד 15','16-18':'גילאי 16 עד 18'}}
+earned:n=>`${n} כוכבים מההתחלה`,rsT:'לאפס הכול',rsTxt:'מוחק את כל הכוכבים, הפרסים והתיקונים. השם, הקוד והשפה נשארים.',rsBtn:'לאפס הכול',rsQ:'לאפס הכול?',rsQ2:'הצנצנת חוזרת ל-0 כוכבים. אפשר לבטל מיד אחרי.',rsDone:'הכול אופס',bkT:'גיבוי',bkTxtL:'הכוכבים נשמרים בטלפון הזה. מדי פעם מעתיקים את הגיבוי ומדביקים אותו בפתקים. כדי לשחזר, מדביקים כאן ולוחצים שחזור.',bkMake:'להעתיק גיבוי',bkLoad:'שחזור',bad:'קוד לא תקין',profT:'הפרופיל של הילד',kidCodeP:'קוד (4 ספרות)',kidCodeHelp:'קוד של הילד: 4 ספרות. ריק = בלי קוד.',kidDel:'למחוק את הפרופיל',newT:'משימה חדשה',newR:'פרס חדש',emoT:'לבחור אימוג׳י',emoP:'אימוג׳י אחר',whoT:'מי את/ה?',parentBtn:'אבא / אמא',kidCodeT:x=>`הקוד של ${x}`,newKid:'ילד חדש',addKid:'+ ילד',delQ:x=>`למחוק את „${x}”?`,delP:'אפשר לבטל מיד אחרי.',delBtn:'למחוק',kidDelQ:x=>`למחוק את הפרופיל של ${x}?`,kidDelP:'כל הכוכבים שלו יימחקו.',lastKid:'צריך להשאיר לפחות פרופיל אחד',sumT:n=>`📋 משימות (${n})`,sumR:n=>`🎁 פרסים (${n})`,mgT:'משימות',rwT:'פרסים',addBtn:'להוסיף',nameP:'שם',ptsP:'נקודות',costP:'מחיר',resetDef:'להחזיר משימות ופרסים מקוריים',confirmBuy:x=>`אבא מאשר: ${x}`,pinShort:'4 ספרות',locale:'he-IL',bravo:'כל הכבוד!',whyP:'למה?',birthLbl:'חודש ושנת לידה',ageYears:n=>`בן/בת ${n}`,ageNew:(nm,a)=>`${nm} עבר/ה לטווח גילאים חדש (${a}). לעדכן את המשימות והפרסים?`,ageKeep:'להשאיר',editTasks:'✏️ לערוך משימות',ageT:'בן/בת כמה?',ageSub:'נכין משימות ופרסים שמתאימים לגיל. אפשר לשנות הכול אחר כך.',ageLbl:'טווח גילאים',ageChg:'להחליף טווח גילאים?',ageChgP:'המשימות והפרסים יוחלפו באלה של הטווח. הכוכבים לא משתנים.',ageY:'להחליף',obLangT:'שפה',obParentT:'איך קוראים לך?',obParentP:'השם שלך',obCodeL:'קוד הורה (4 ספרות, לא חובה)',obCodeHelp:'ריק = נשאר קוד ברירת המחדל. אפשר לשנות אחר כך בהגדרות.',obKidT:'להוסיף ילד',obKidName:'שם הילד',obKidAge:'גיל',obAdded:'נוסף',obAddKid:'+ להוסיף ילד נוסף',obDone:'מתחילים',obNext:'הבא',obNeedName:'כתבו את שם הילד',obBadCode:'הקוד חייב להיות 4 ספרות',ages:{'3-5':'גילאי 3 עד 5','6-8':'גילאי 6 עד 8','9-12':'גילאי 9 עד 12','13-15':'גילאי 13 עד 15','16-18':'גילאי 16 עד 18'}},
+en:{title:'Missions of',parent:'Parent',stars:'stars in my jar',today:'Today',shop:'Shop',rules:'Rules',gm:'Morning',ga:'After school',gs:'Evening',gb:'Bonus missions',gbSub:'to earn even more',
+prog:(n,t)=>`${n} of ${t} missions`,perfect:'Perfect day! +2 bonus stars',perfHint:n=>`${n} more mission${n>1?'s':''} for a perfect day (+2 ⭐)`,check:'A parent checks in the evening',
+exch:'Redeem',ask:'Ask a parent',missing:n=>`${n} more ⭐`,goalTo:(n,x)=>`Only ${n} ⭐ to go for: ${x}`,goalOk:x=>`You can have: ${x}!`,
+hist:'My rewards',none:'No rewards yet. Soon!',goalBtn:'Goal',isGoal:'My goal',name0:'my champion',wait:'One moment…',
+saveErr:'Not saved, try again',localNote:'Saved only on this device.',slow:'Slow connection… hang on.',pinT:'Parent code',pinBad:'Wrong code',ok:'OK',cancel:'Cancel',undo:'Undo',
+bought:x=>`Reward: ${x}!`,poor:'Not enough stars yet',parentOn:'Parent mode on',prev:'Previous day',next:'Next day',kidRulesT:'My rules',setT:'Settings',nameL:'Name',
+pinSum:'🔐 Parent code',pinL:'This code opens parent mode for all children. 4 digits.',save:'Save',adjT:'Add or remove stars',add:'OK',exit:'Leave parent mode',saved:'Saved',nameHint:'',
+earned:n=>`${n} stars earned so far`,rsT:'Reset to zero',rsTxt:'Erases all stars, rewards and corrections. The name, code and language stay.',rsBtn:'Reset everything',rsQ:'Reset everything?',rsQ2:'The jar goes back to 0 stars. You can undo right after.',rsDone:'Everything reset',bkT:'Backup',bkTxtL:'Stars are kept on this phone. Now and then, copy the backup and paste the text into your notes. To restore, paste it here and tap Restore.',bkMake:'Copy backup',bkLoad:'Restore',bad:'Invalid code',profT:"Child's profile",kidCodeP:'Code (4 digits)',kidCodeHelp:"Child's code: 4 digits. Empty = no code.",kidDel:'Delete this profile',newT:'New mission',newR:'New reward',emoT:'Pick an emoji',emoP:'Other emoji',whoT:'Who are you?',parentBtn:'Parent',kidCodeT:x=>`${x}'s code`,newKid:'New child',addKid:'+ Child',delQ:x=>`Delete “${x}”?`,delP:'You can undo right after.',delBtn:'Delete',kidDelQ:x=>`Delete ${x}'s profile?`,kidDelP:'All their stars will be erased.',lastKid:'You must keep at least one profile',sumT:n=>`📋 Missions (${n})`,sumR:n=>`🎁 Rewards (${n})`,mgT:'Missions',rwT:'Rewards',addBtn:'Add',nameP:'Name',ptsP:'Points',costP:'Cost',resetDef:'Restore original missions and rewards',confirmBuy:x=>`Parent confirms: ${x}`,pinShort:'4 digits',locale:'en-GB',bravo:'Well done!',whyP:'Why?',birthLbl:'Birth (month/year)',ageYears:n=>`${n} years old`,ageNew:(nm,a)=>`${nm} moved to a new age range (${a}). Update missions and rewards?`,ageKeep:'Keep',editTasks:'✏️ Edit missions',ageT:'How old?',ageSub:'We prepare missions and rewards that fit. You can change everything later.',ageLbl:'Age range',ageChg:'Change age range?',ageChgP:'Missions and rewards will be replaced by those of this range. Stars do not change.',ageY:'Replace',ages:{'3-5':'3 to 5 years','6-8':'6 to 8 years','9-12':'9 to 12 years','13-15':'13 to 15 years','16-18':'16 to 18 years'},
+obLangT:'Language',obParentT:"What's your name?",obParentP:'Your first name',obCodeL:'Parent code (4 digits, optional)',obCodeHelp:'Leave empty to keep the default code. You can change it later in Settings.',obKidT:'Add a child',obKidName:"Child's first name",obKidAge:'Age',obAdded:'Added',obAddKid:'+ Add another child',obDone:'Start',obNext:'Next',obNeedName:"Enter the child's name",obBadCode:'The code must be 4 digits'}
 };
 
 const $=i=>document.getElementById(i);
@@ -422,14 +441,14 @@ const ess=()=>TASKS.filter(t=>t.g!=='b');
 const sync=()=>{TASKS=Array.isArray(S.cfg.tasks)?S.cfg.tasks:DEF_T;REW=(Array.isArray(S.cfg.rews)?S.cfg.rews:DEF_R).slice().sort((a,b)=>a.c-b.c)};
 
 let S={cfg:{},bac:0,days:{},spends:{},adj:{}};
-let G={kids:{},order:[],pin:null,lang:'he',cur:null};
+let G={kids:{},order:[],pin:null,lang:'he',cur:null,parentName:'',setup:false};
 const blank=()=>({cfg:{},bac:0,days:{},spends:{},adj:{}});
 const LS2='etoiles-v2';
 let mode='load',db=null,dad=false,tab='today',viewKey=key(new Date()),loaded=false;
 const LS='missions-etoiles-v1';
-const lang=()=>G.lang==='fr'?'fr':'he';
+const lang=()=>G.lang==='fr'?'fr':G.lang==='en'?'en':'he';
 const L=()=>T[lang()];
-const nm=o=>o[lang()]||o.he||o.fr||'';
+const nm=o=>{const l=lang();if(l==='en')return o.en||EN[o.fr]||o.fr||o.he||'';return o[l]||o.he||o.fr||''};
 
 function dayPts(d){sync();if(!d||!d.done)return 0;let p=0;for(const v of Object.values(d.done))p+=Number(v)||0;if(ess().every(t=>d.done[t.id]))p+=2;return p}
 function totals(){
@@ -442,7 +461,9 @@ function totals(){
 
 /* storage */
 function lsLoad(){
- try{const g=JSON.parse(localStorage.getItem(LS2)||'null');if(g&&g.kids){G=Object.assign(G,g)}}catch(e){}
+ let had=false;
+ try{const g=JSON.parse(localStorage.getItem(LS2)||'null');if(g&&g.kids){G=Object.assign(G,g);had=true;if(g.setup===undefined)G.setup=true}}catch(e){}
+ try{if(!had&&localStorage.getItem(LS))G.setup=true}catch(e){}
  if(!G.order.length){let old=null;try{old=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
   const k=Object.assign(blank(),old||{});if(k.cfg.pin&&!G.pin)G.pin=k.cfg.pin;if(k.cfg.lang)G.lang=k.cfg.lang;delete k.cfg.pin;delete k.cfg.lang;
   G.kids={k1:k};G.order=['k1'];G.cur='k1'}
@@ -485,9 +506,10 @@ const SPOTS=[];for(let row=0;row<6;row++)for(let c=0;c<4;c++)SPOTS.push([50+c*20
 function render(){
  sync();
  const t=L(),he=lang()==='he';
- document.documentElement.lang=he?'he':'fr';document.documentElement.dir=he?'rtl':'ltr';
+ document.documentElement.lang=lang();document.documentElement.dir=he?'rtl':'ltr';
  for(const el of document.querySelectorAll('[data-t]')){const v=t[el.dataset.t];if(typeof v==='string')el.textContent=v}
- $('lang').textContent=he?'Français':'עברית';
+ $('lang').textContent=lang()==='he'?'Français':lang()==='fr'?'English':'עברית';
+ {const ps=document.querySelector('#lock [data-t=parent]');if(ps)ps.textContent=G.parentName||t.parent}
  $('lock').classList.toggle('on',dad);
  $('kname').textContent=S.cfg.name||t.name0;$('kav').textContent=S.cfg.av||'';
  $('kbar').hidden=!dad;
@@ -497,7 +519,7 @@ function render(){
  const {earned,bal}=totals();
  $('bal').textContent=bal;
  let lv=LVL[0];for(const l of LVL)if(earned>=l[0])lv=l;
- $('lvl').textContent=(he?lv[2]:lv[1]);$('lvl').title=t.earned(earned);
+ $('lvl').textContent=(he?lv[2]:lang()==='en'?LVL_EN[LVL.indexOf(lv)]:lv[1]);$('lvl').title=t.earned(earned);
  const goal=REW.find(r=>r.id===S.cfg.goal)||REW.find(r=>r.c>bal)||REW[REW.length-1];
  $('goalTxt').textContent=goal.e+' '+(bal>=goal.c?t.goalOk(nm(goal)):t.goalTo(goal.c-bal,nm(goal)));
  $('goalBar').style.width=Math.min(100,bal/goal.c*100)+'%';
@@ -591,7 +613,7 @@ document.addEventListener('click',e=>{
  const ak=e.target.closest('[data-ask]');if(ak){pendingBuy=ak.dataset.ask;openPin();return}
  const gl=e.target.closest('[data-goal]');if(gl){const g=gl.dataset.goal;put('state/config',{...S.cfg,goal:S.cfg.goal===g?null:g});return}
 });
-$('lang').onclick=()=>{G.lang=lang()==='he'?'fr':'he';lsSave();render()};
+$('lang').onclick=()=>{G.lang=lang()==='he'?'fr':lang()==='fr'?'en':'he';lsSave();render()};
 $('prev').onclick=()=>{const d=fromKey(viewKey);d.setDate(d.getDate()-1);viewKey=key(d);render()};
 $('next').onclick=()=>{const d=fromKey(viewKey);d.setDate(d.getDate()+1);if(key(d)<=key(new Date()))viewKey=key(d);render()};
 $('lock').onclick=()=>{if(dad){dad=false;viewKey=key(new Date());render();return}pendingBuy=null;openPin('parent')};
@@ -641,8 +663,33 @@ $('adjGo').onclick=()=>{const v=parseInt($('adjAmt').value,10)*parseInt($('adjSi
  if(put('adjust/'+id,{id,d:v,why:$('adjWhy').value.trim().slice(0,60),at:Date.now()})){$('adjAmt').value='1';$('adjSign').value='1';$('adjWhy').value='';toast(L().saved,L().undo,()=>put('adjust/'+id,null))}};
 
 /* start */
+/* first-run onboarding: language, parent, children */
+let onbStep=0,onbKids=[],onbName='',onbCode='';
+function startOnb(){onbStep=0;onbKids=[];onbName='';onbCode='';onbDraw();$('onb').hidden=false}
+function onbDraw(){const t=L(),b=$('onbBody');$('onb').className='who ob';
+ if(onbStep===0){b.innerHTML=`<h2>⭐</h2><h2>${esc(t.obLangT)}</h2><button class="big" data-ol="he" type="button">עברית</button><button class="big" data-ol="fr" type="button">Français</button><button class="big" data-ol="en" type="button">English</button>`}
+ else if(onbStep===1){b.innerHTML=`<h2>${esc(t.obParentT)}</h2><input id="obPn" maxlength="30" autocomplete="off" placeholder="${esc(t.obParentP)}" value="${esc(onbName)}"><p>${esc(t.obCodeL)}</p><input id="obPc" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" value="${esc(onbCode)}" style="text-align:center;letter-spacing:.4em"><p style="font-size:15px;opacity:.9">${esc(t.obCodeHelp)}</p><button class="big" id="obN1" type="button">${esc(t.obNext)}</button>`}
+ else{b.innerHTML=`<h2>${esc(t.obKidT)}</h2>`+onbKids.map(k=>`<div class="added">✅ ${esc(k.name)} · ${esc(t.ageYears(k.age))}</div>`).join('')+`<div class="row"><input id="obKn" maxlength="30" autocomplete="off" placeholder="${esc(t.obKidName)}"><select id="obKa" aria-label="${esc(t.obKidAge)}">${Array.from({length:16},(_,i)=>`<option value="${i+3}"${i+3===7?' selected':''}>${i+3}</option>`).join('')}</select></div><button class="ghost" id="obAdd" type="button">${esc(t.obAddKid)}</button><button class="big" id="obGo" type="button">${esc(t.obDone)}</button>`}
+ window.scrollTo(0,0)}
+function onbAddKid(strict){const n=$('obKn').value.trim();if(!n){if(strict&&!onbKids.length){toast(L().obNeedName);return false}return !!onbKids.length||false}
+ onbKids.push({name:n,age:parseInt($('obKa').value,10)});return true}
+function onbFinish(){
+ const ids=[];onbKids.forEach((k,i)=>{const id=i===0?(G.order[0]||'k1'):'k'+Date.now()+i,pr=preset(bracketOf(k.age)),b=blank(),d=new Date();
+  b.cfg.name=k.name;b.cfg.age=bracketOf(k.age);
+  // birth month/year is approximated from the age given today, so the age keeps advancing on its own
+  b.cfg.birth=(d.getFullYear()-k.age)+'-'+String(d.getMonth()+1).padStart(2,'0');
+  if(pr.tasks){b.cfg.tasks=pr.tasks;b.cfg.rews=pr.rews}
+  G.kids[id]=b;ids.push(id)});
+ G.order=ids;G.cur=ids[0];S=Object.assign(blank(),G.kids[G.cur]);
+ G.parentName=onbName;if(onbCode)G.pin=onbCode;G.setup=true;lsSave();$('onb').hidden=true;render();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{if($('onb').hidden)return;
+ const ol=e.target.closest('[data-ol]');if(ol){G.lang=ol.dataset.ol;render();onbStep=1;onbDraw();return}
+ if(e.target.closest('#obN1')){const c=$('obPc').value.trim();if(c&&!/^\d{4}$/.test(c)){toast(L().obBadCode);return}onbName=$('obPn').value.trim();onbCode=c;onbStep=2;onbDraw();return}
+ if(e.target.closest('#obAdd')){if(onbAddKid(true))onbDraw();return}
+ if(e.target.closest('#obGo')){if(!onbAddKid(true))return;onbFinish();return}
+});
 render();
-mode='local';lsLoad();loaded=true;clearTimeout(slowT);render();showWho();try{history.scrollRestoration='manual'}catch(e){}window.scrollTo(0,0);
+mode='local';lsLoad();loaded=true;clearTimeout(slowT);render();if(!G.setup)startOnb();else showWho();try{history.scrollRestoration='manual'}catch(e){}window.scrollTo(0,0);
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update())}catch(e){}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const saveT=a=>put('state/config',{...S.cfg,tasks:a});
