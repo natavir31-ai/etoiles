@@ -52,9 +52,9 @@ header{background:var(--coral);color:#fff;padding-top:calc(env(safe-area-inset-t
  <div class="wrap">
   <div class="top">
    <h1><span data-t="title">Les missions de</span> <span id="kav"></span> <span id="kname">ma championne</span></h1>
-   <button class="pill" id="lang" type="button">עברית</button>
-   <button class="pill" id="who" type="button" aria-label="Changer de profil" title="Changer de profil"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-5px"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 6h5m0 0-2-2m2 2-2 2M21 14h-5m0 0 2-2m-2 2 2 2"/></svg></button>
-   <button class="pill" id="lock" type="button">🔒 <span data-t="parent">Papa</span></button>
+   <button class="pill" id="lang" type="button" hidden>עברית</button>
+   <button class="pill" id="who" type="button" aria-label="Changer de profil" title="Changer de profil"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-5px"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 6h5m0 0-2-2m2 2-2 2M21 14h-5m0 0 2-2m-2 2 2 2"/></svg> <span id="whoName"></span></button>
+   <button class="pill" id="lock" type="button" hidden>🔒 <span data-t="parent">Papa</span></button>
   </div>
   <div class="hero">
    <svg id="jar" viewBox="0 0 160 210" role="img" aria-label="Bocal à étoiles">
@@ -214,6 +214,7 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px
 <section id="rules" role="tabpanel" hidden>
  <div class="set" id="settings" hidden>
   <h3 data-t="setT">Réglages</h3>
+  <div class="f"><label for="langSel" style="font-weight:700">🌐</label><select id="langSel"><option value="he">עברית</option><option value="fr">Français</option><option value="en">English</option></select></div>
   <h4 data-t="profT">Profil de l'enfant</h4>
   <div class="f"><button class="emo" id="avBtn" type="button" data-emo="avBtn">🙂</button><input id="nameIn" maxlength="30" autocomplete="off" data-tp="nameP"><input id="kidCode" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" data-tp="kidCodeP" style="flex:0 1 130px"><button class="btn" id="nameSave" type="button" data-t="save">Enregistrer</button></div>
   <div class="f" style="margin-top:8px"><label for="birth" data-t="birthLbl" style="font-weight:700">Naissance</label><input id="birth" type="month" style="flex:1 1 150px"><b id="ageNow"></b></div>
@@ -511,7 +512,7 @@ function render(){
  document.documentElement.lang=lang();document.documentElement.dir=he?'rtl':'ltr';
  for(const el of document.querySelectorAll('[data-t]')){const v=t[el.dataset.t];if(typeof v==='string')el.textContent=v}
  $('lang').textContent=lang()==='he'?'Français':lang()==='fr'?'English':'עברית';
- {const ps=document.querySelector('#lock [data-t=parent]');if(ps)ps.textContent=G.parentName||t.parent}
+ {const ps=document.querySelector('#lock [data-t=parent]');if(ps)ps.textContent=G.parentName||t.parent;$('whoName').textContent=dad?(G.parentName||t.parent):(S.cfg.name||t.name0);$('langSel').value=lang()}
  $('lock').classList.toggle('on',dad);
  $('kname').textContent=S.cfg.name||t.name0;$('kav').textContent=S.cfg.av||'';
  $('kbar').hidden=!dad;
@@ -615,6 +616,7 @@ document.addEventListener('click',e=>{
  const ak=e.target.closest('[data-ask]');if(ak){pendingBuy=ak.dataset.ask;openPin();return}
  const gl=e.target.closest('[data-goal]');if(gl){const g=gl.dataset.goal;put('state/config',{...S.cfg,goal:S.cfg.goal===g?null:g});return}
 });
+$('langSel').onchange=()=>{G.lang=$('langSel').value;lsSave();render();fillProf()};
 $('lang').onclick=()=>{G.lang=lang()==='he'?'fr':lang()==='fr'?'en':'he';lsSave();render()};
 $('prev').onclick=()=>{const d=fromKey(viewKey);d.setDate(d.getDate()-1);viewKey=key(d);render()};
 $('next').onclick=()=>{const d=fromKey(viewKey);d.setDate(d.getDate()+1);if(key(d)<=key(new Date()))viewKey=key(d);render()};
