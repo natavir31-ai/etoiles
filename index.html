@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" dir="ltr">
+<html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -205,7 +205,7 @@ main{padding-top:18px;padding-bottom:max(60px,calc(env(safe-area-inset-bottom,0p
     <li><b>Garde partagée :</b> seuls les jours chez toi comptent, rien ne se perd les autres jours. Ne compare pas avec l'autre maison.</li>
     <li><b>Tout ne se paie pas.</b> Si elle demande « ça rapporte combien ? » pour chaque geste, rappelle que certaines choses se font parce qu'on est une famille.</li>
     <li><b>Dans 1 à 2 mois</b>, quand les routines sont acquises, remplace-les par des missions plus grandes (je peux modifier la liste).</li>
-    <li><b>Code papa par défaut : 1234.</b> Change-le dans les réglages ci-dessous.</li>
+    <li><b>Code papa : 2019.</b> Il sert à valider la boutique, corriger les étoiles et tout remettre à zéro (par exemple chaque mois).</li>
    </ol>
   </div>
  </div>
@@ -218,10 +218,13 @@ main{padding-top:18px;padding-bottom:max(60px,calc(env(safe-area-inset-bottom,0p
   <h4 data-t="adjT">Ajouter ou retirer des étoiles</h4>
   <div class="f"><input id="adjAmt" type="number" step="1" placeholder="+5 ou -3"><input id="adjWhy" maxlength="60" placeholder="Pourquoi"><button class="btn" id="adjGo" type="button" data-t="add">Valider</button></div>
   <ul id="adjL"></ul>
-  <h4>Sauvegarde</h4>
-  <p style="margin:0 0 8px;color:var(--muted);font-size:15px" lang="fr" dir="ltr">Les étoiles sont gardées sur ce téléphone. De temps en temps, appuie sur « Copier la sauvegarde » et colle le texte dans tes notes. Pour récupérer, colle-le ici puis « Restaurer ».</p>
+  <h4 data-t="rsT">Remettre à zéro</h4>
+  <p style="margin:0 0 8px;color:var(--muted);font-size:15px" data-t="rsTxt">Efface toutes les étoiles, les récompenses, les corrections et le bac. Le prénom, le code et la langue restent.</p>
+  <div class="btns"><button class="btn" id="rsGo" type="button" style="background:#b3261e" data-t="rsBtn">Tout remettre à zéro</button></div>
+  <h4 data-t="bkT">Sauvegarde</h4>
+  <p style="margin:0 0 8px;color:var(--muted);font-size:15px" data-t="bkTxtL">Les étoiles sont gardées sur ce téléphone. De temps en temps, copie la sauvegarde et colle le texte dans tes notes. Pour récupérer, colle-le ici puis Restaurer.</p>
   <textarea id="bkTxt" rows="3" style="width:100%;font-size:16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:8px;-webkit-user-select:text;user-select:text"></textarea>
-  <div class="btns"><button class="btn" id="bkMake" type="button">Copier la sauvegarde</button><button class="btn alt" id="bkLoad" type="button">Restaurer</button></div>
+  <div class="btns"><button class="btn" id="bkMake" type="button" data-t="bkMake">Copier la sauvegarde</button><button class="btn alt" id="bkLoad" type="button" data-t="bkLoad">Restaurer</button></div>
   <div class="btns"><button class="btn alt" id="exit" type="button" data-t="exit">Quitter le mode papa</button></div>
  </div>
 </section>
@@ -236,6 +239,13 @@ main{padding-top:18px;padding-bottom:max(60px,calc(env(safe-area-inset-bottom,0p
 .toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#2b1d1a;color:#fff;border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;z-index:30;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .toast button{color:var(--sun);font-weight:700;padding:0 10px}
 </style>
+<div class="ov" id="rsOv" hidden>
+ <div class="dlg">
+  <h3 data-t="rsQ">Tout remettre à zéro ?</h3>
+  <p style="margin:0" data-t="rsQ2">Le bocal repart à 0 étoile. Tu pourras annuler juste après.</p>
+  <div class="f"><button class="btn alt" id="rsNo" type="button" data-t="cancel">Annuler</button><button class="btn" id="rsYes" type="button" style="background:#b3261e" data-t="rsBtn">Tout remettre à zéro</button></div>
+ </div>
+</div>
 <div class="ov" id="pinOv" hidden>
  <form class="dlg" id="pinF">
   <h3 data-t="pinT">Code de papa</h3>
@@ -247,10 +257,10 @@ main{padding-top:18px;padding-bottom:max(60px,calc(env(safe-area-inset-bottom,0p
 <div id="gate" style="position:fixed;inset:0;z-index:50;background:#ff6b4a;color:#fff;display:grid;place-items:center;padding:24px">
  <form id="gateF" style="display:grid;gap:16px;justify-items:center;width:min(320px,100%)">
   <div style="font-size:64px;line-height:1">⭐</div>
-  <h1 style="font-size:34px;text-align:center">Missions et étoiles</h1>
-  <input id="gateIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Code d'entrée" style="width:100%;font-size:32px;text-align:center;letter-spacing:.5em;min-height:60px;border-radius:16px;border:0;color:#2b1d1a;background:#fff">
+  <h1 style="font-size:34px;text-align:center">משימות וכוכבים</h1>
+  <input id="gateIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="קוד כניסה" style="width:100%;font-size:32px;text-align:center;letter-spacing:.5em;min-height:60px;border-radius:16px;border:0;color:#2b1d1a;background:#fff">
   <p id="gateErr" style="margin:0;min-height:1.5em;font-weight:700"></p>
-  <button type="submit" class="btn" style="width:100%;background:#fff;color:#c33a1c;font-size:20px">Entrer</button>
+  <button type="submit" class="btn" style="width:100%;background:#fff;color:#c33a1c;font-size:20px">כניסה</button>
  </form>
 </div>
 <script>
@@ -262,8 +272,8 @@ if(ok)g.remove();else{
  const sha=async s=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
  document.getElementById('gateF').addEventListener('submit',async e=>{e.preventDefault();const i=document.getElementById('gateIn');
   let good=false;try{good=(await sha(i.value.trim()))===H}catch(err){good=false}
-  if(good){try{localStorage.setItem('etoiles-entree','1')}catch(err){}g.remove()}
-  else{document.getElementById('gateErr').textContent='Mauvais code';i.value=''}});
+  if(good){try{localStorage.setItem('etoiles-entree','1')}catch(err){}g.remove();window.scrollTo(0,0)}
+  else{document.getElementById('gateErr').textContent='קוד שגוי';i.value=''}});
 }
 }
 </script>
@@ -315,7 +325,7 @@ hist:'Mes récompenses',none:'Pas encore de récompense. Bientôt !',goalBtn:'Ob
 saveErr:'Pas sauvegardé, réessaie',localNote:'Sauvegardé seulement sur cet appareil.',slow:'Connexion lente… patiente un peu.',pinT:'Code de papa',pinBad:'Mauvais code',ok:'OK',cancel:'Annuler',undo:'Annuler',
 bought:x=>`Récompense : ${x} !`,poor:"Pas encore assez d'étoiles",parentOn:'Mode papa activé',prev:'Jour précédent',next:'Jour suivant',kidRulesT:'Mes règles',setT:'Réglages',nameL:'Prénom',
 pinL:'Nouveau code (4 chiffres)',save:'Enregistrer',adjT:'Ajouter ou retirer des étoiles',add:'Valider',exit:'Quitter le mode papa',saved:'Enregistré',nameHint:'Papa : ouvre 🔒 pour écrire son prénom.',
-earned:n=>`${n} étoiles gagnées depuis le début`,pinShort:'4 chiffres',locale:'fr-FR',bravo:'Bravo !'},
+earned:n=>`${n} étoiles gagnées depuis le début`,rsT:'Remettre à zéro',rsTxt:'Efface toutes les étoiles, les récompenses, les corrections et le bac. Le prénom, le code et la langue restent.',rsBtn:'Tout remettre à zéro',rsQ:'Tout remettre à zéro ?',rsQ2:'Le bocal repart à 0 étoile. Tu pourras annuler juste après.',rsDone:'Tout est remis à zéro',bkT:'Sauvegarde',bkTxtL:'Les étoiles sont gardées sur ce téléphone. De temps en temps, copie la sauvegarde et colle le texte dans tes notes. Pour récupérer, colle-le ici puis Restaurer.',bkMake:'Copier la sauvegarde',bkLoad:'Restaurer',bad:'Code invalide',pinShort:'4 chiffres',locale:'fr-FR',bravo:'Bravo !'},
 he:{title:'המשימות של',parent:'אבא',stars:'כוכבים בצנצנת שלי',today:'היום',shop:'חנות',rules:'כללים',gm:'בבוקר',ga:'אחרי בית הספר',gs:'בערב',gb:'משימות בונוס',gbSub:'כדי להרוויח עוד',
 prog:(n,t)=>`${n} מתוך ${t} משימות`,perfect:'יום מושלם! עוד 2 כוכבים בונוס',perfHint:n=>`עוד ${n} ויש יום מושלם (+2 ⭐)`,check:'אבא בודק בערב',
 exch:'להחליף',ask:'לבקש מאבא',missing:n=>`עוד ${n} ⭐`,goalTo:(n,x)=>`עוד ${n} ⭐ עד: ${x}`,goalOk:x=>`אפשר לקבל: ${x}!`,
@@ -324,7 +334,7 @@ hist:'הפרסים שלי',none:'עוד אין פרסים. בקרוב!',goalBtn:
 saveErr:'לא נשמר, נסו שוב',localNote:'נשמר רק במכשיר הזה.',slow:'החיבור איטי… עוד רגע.',pinT:'הקוד של אבא',pinBad:'קוד שגוי',ok:'אישור',cancel:'ביטול',undo:'ביטול',
 bought:x=>`פרס: ${x}!`,poor:'עוד אין מספיק כוכבים',parentOn:'מצב אבא פעיל',prev:'יום קודם',next:'יום הבא',kidRulesT:'הכללים שלי',setT:'הגדרות',nameL:'שם',
 pinL:'קוד חדש (4 ספרות)',save:'לשמור',adjT:'להוסיף או להוריד כוכבים',add:'אישור',exit:'לצאת ממצב אבא',saved:'נשמר',nameHint:'אבא: לפתוח 🔒 כדי לכתוב את השם שלה.',
-earned:n=>`${n} כוכבים מההתחלה`,pinShort:'4 ספרות',locale:'he-IL',bravo:'כל הכבוד!'}
+earned:n=>`${n} כוכבים מההתחלה`,rsT:'לאפס הכול',rsTxt:'מוחק את כל הכוכבים, הפרסים, התיקונים והקופסה. השם, הקוד והשפה נשארים.',rsBtn:'לאפס הכול',rsQ:'לאפס הכול?',rsQ2:'הצנצנת חוזרת ל-0 כוכבים. אפשר לבטל מיד אחרי.',rsDone:'הכול אופס',bkT:'גיבוי',bkTxtL:'הכוכבים נשמרים בטלפון הזה. מדי פעם מעתיקים את הגיבוי ומדביקים אותו בפתקים. כדי לשחזר, מדביקים כאן ולוחצים שחזור.',bkMake:'להעתיק גיבוי',bkLoad:'שחזור',bad:'קוד לא תקין',pinShort:'4 ספרות',locale:'he-IL',bravo:'כל הכבוד!'}
 };
 
 const $=i=>document.getElementById(i);
@@ -336,7 +346,7 @@ const ESS=TASKS.filter(t=>t.g!=='b');
 let S={cfg:{},bac:0,days:{},spends:{},adj:{}};
 let mode='load',db=null,dad=false,tab='today',viewKey=key(new Date()),loaded=false;
 const LS='missions-etoiles-v1';
-const lang=()=>S.cfg.lang==='he'?'he':'fr';
+const lang=()=>S.cfg.lang==='fr'?'fr':'he';
 const L=()=>T[lang()];
 const nm=o=>o[lang()];
 
@@ -458,7 +468,7 @@ function toggle(id,el){
  }
 }
 document.addEventListener('click',e=>{
- const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;render();return}
+ const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;render();window.scrollTo(0,0);return}
  const ts=e.target.closest('[data-task]');if(ts){toggle(ts.dataset.task,ts);return}
  const by=e.target.closest('[data-buy]');if(by&&dad){
   const r=REW.find(x=>x.id===by.dataset.buy);if(!r)return;
@@ -476,7 +486,7 @@ $('bacOut').onclick=()=>{if(S.bac)put('state/bac',{count:S.bac-1})};
 $('lock').onclick=()=>{if(dad){dad=false;viewKey=key(new Date());render();return}$('pinIn').value='';$('err').textContent='';$('pinOv').hidden=false;$('pinIn').focus()};
 $('pinX').onclick=()=>{$('pinOv').hidden=true};
 $('pinF').addEventListener('submit',e=>{e.preventDefault();
- if($('pinIn').value===(S.cfg.pin||'1234')){dad=true;$('pinOv').hidden=true;$('nameIn').value=S.cfg.name||'';render();toast('🔓 '+L().parentOn)}
+ if($('pinIn').value===(S.cfg.pin||'2019')){dad=true;$('pinOv').hidden=true;$('nameIn').value=S.cfg.name||'';render();toast('🔓 '+L().parentOn)}
  else{$('err').textContent=L().pinBad;$('pinIn').value=''}});
 $('exit').onclick=()=>{dad=false;viewKey=key(new Date());tab='today';render()};
 $('nameSave').onclick=()=>{const v=$('nameIn').value.trim();if(put('state/config',{...S.cfg,name:v}))toast(L().saved)};
@@ -486,11 +496,16 @@ $('adjGo').onclick=()=>{const v=parseInt($('adjAmt').value,10);if(!v)return;cons
 
 /* start */
 render();
-mode='local';lsLoad();loaded=true;clearTimeout(slowT);render();
+mode='local';lsLoad();loaded=true;clearTimeout(slowT);render();try{history.scrollRestoration='manual'}catch(e){}window.scrollTo(0,0);
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+$('rsGo').onclick=()=>{$('rsOv').hidden=false};
+$('rsNo').onclick=()=>{$('rsOv').hidden=true};
+$('rsYes').onclick=()=>{$('rsOv').hidden=true;const old=JSON.stringify(S);try{localStorage.setItem('etoiles-avant-reset',old)}catch(e){}
+ S={cfg:S.cfg,bac:0,days:{},spends:{},adj:{}};lsSave();render();window.scrollTo(0,0);
+ toast(L().rsDone,L().undo,()=>{try{S=JSON.parse(old)}catch(e){}lsSave();render()})};
 $('bkMake').onclick=()=>{$('bkTxt').value=JSON.stringify(S);$('bkTxt').select();try{navigator.clipboard.writeText($('bkTxt').value).then(()=>toast(L().saved))}catch(e){}};
-$('bkLoad').onclick=()=>{try{const j=JSON.parse($('bkTxt').value);if(!j||typeof j!=='object'||!j.days)throw 0;S=Object.assign({cfg:{},bac:0,days:{},spends:{},adj:{}},j);lsSave();render();toast(L().saved)}catch(e){toast('Code invalide')}};
+$('bkLoad').onclick=()=>{try{const j=JSON.parse($('bkTxt').value);if(!j||typeof j!=='object'||!j.days)throw 0;S=Object.assign({cfg:{},bac:0,days:{},spends:{},adj:{}},j);lsSave();render();toast(L().saved)}catch(e){toast(L().bad)}};
 }
 </script>
 </body>
