@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Étoiles">
+<meta name="theme-color" content="#ff6b4a">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<title>Missions et étoiles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Varela+Round&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1f1716);--ink:light-dark(#2b1d1a,#fbeee9);--soft:light-dark(#fff3ef,#2c201f);--line:light-dark(#f6d9cf,#46302c);--coral:light-dark(#ff6b4a,#c8452a);--hot:light-dark(#d63f20,#ff9277);--sun:#ffc93c;--teal:light-dark(#0f7d8a,#2aa7b5);--muted:light-dark(#7a625c,#c9b0a9)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 "Varela Round",system-ui,sans-serif;overflow-x:clip;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+input{-webkit-user-select:text;user-select:text}
+h1,h2,h3,.big{font-family:Fredoka,"Varela Round",system-ui,sans-serif;line-height:1.05;margin:0;font-weight:600}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--coral);color:#fff;padding-top:max(14px,env(safe-area-inset-top,0px));padding-bottom:24px}
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.top h1{font-size:clamp(26px,6vw,40px);flex:1 1 220px}
+.pill{background:rgba(255,255,255,.22);border-radius:999px;padding:0 16px;font-weight:700;color:#fff}
+.pill.on{background:#fff;color:#c33a1c}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(14px,4vw,36px);align-items:center;margin-top:12px}
+#jar{width:clamp(130px,32vw,210px);height:auto;display:block}
+.bal{font-size:clamp(60px,15vw,104px);font-weight:700}
+.balL{font-size:18px;margin-bottom:10px}
+.lvl{display:inline-block;background:var(--sun);color:#3a2600;border-radius:999px;padding:4px 14px;font-weight:700}
+.goal{margin-top:14px;max-width:440px}
+.goal p{margin:0 0 6px}
+.bar{height:14px;background:rgba(255,255,255,.3);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sun);border-radius:99px;width:0;transition:width .6s}
+</style>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <h1><span data-t="title">Les missions de</span> <span id="kname">ma championne</span></h1>
+   <button class="pill" id="lang" type="button">עברית</button>
+   <button class="pill" id="lock" type="button">🔒 <span data-t="parent">Papa</span></button>
+  </div>
+  <div class="hero">
+   <svg id="jar" viewBox="0 0 160 210" role="img" aria-label="Bocal à étoiles">
+    <ellipse cx="80" cy="204" rx="62" ry="6" fill="rgba(0,0,0,.18)"/>
+    <path d="M28 54q0-12 12-12h80q12 0 12 12v118q0 28-28 28h-48q-28 0-28-28z" fill="rgba(255,255,255,.2)" stroke="#fff" stroke-width="5"/>
+    <g id="stars"></g>
+    <path d="M42 66v92" stroke="rgba(255,255,255,.7)" stroke-width="6" stroke-linecap="round"/>
+    <rect x="34" y="16" width="92" height="28" rx="8" fill="#ffc93c"/>
+    <rect x="34" y="34" width="92" height="10" rx="4" fill="#e9a91b"/>
+   </svg>
+   <div>
+    <div class="big bal" id="bal">0</div>
+    <div class="balL" data-t="stars">étoiles dans mon bocal</div>
+    <span class="lvl" id="lvl">Petite aide</span>
+    <div class="goal"><p id="goalTxt"></p><div class="bar"><i id="goalBar"></i></div></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+nav .wrap{display:flex;gap:6px;padding-block:8px}
+nav button{flex:1;border-radius:14px;font-family:Fredoka,sans-serif;font-size:19px;font-weight:600;color:var(--muted)}
+nav button[aria-selected=true]{background:var(--soft);color:var(--hot)}
+main{padding-top:18px;padding-bottom:max(60px,calc(env(safe-area-inset-bottom,0px) + 40px))}
+.note{background:var(--soft);border-radius:14px;padding:10px 14px;margin:0 0 14px;color:var(--muted)}
+</style>
+<nav><div class="wrap" role="tablist">
+ <button type="button" role="tab" data-tab="today" aria-selected="true" data-t="today">Aujourd'hui</button>
+ <button type="button" role="tab" data-tab="shop" aria-selected="false" data-t="shop">Boutique</button>
+ <button type="button" role="tab" data-tab="rules" aria-selected="false" data-t="rules">Règles</button>
+</div></nav>
+
+<main class="wrap">
+<p class="note" id="status">Un instant…</p>
+
+<style>
+.day{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.day h2{font-size:clamp(24px,5vw,32px);flex:1;text-transform:none}
+.nav{width:44px;border-radius:12px;background:var(--soft);font-size:24px;font-weight:700}
+.prog{color:var(--muted);margin:0 0 6px}
+.pbar{height:12px;background:var(--soft);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.pbar i{display:block;height:100%;width:0;background:var(--teal);border-radius:99px;transition:width .4s}
+.perfect{background:var(--sun);color:#3a2600;border-radius:16px;padding:12px 16px;font-weight:700;margin-bottom:16px;font-size:18px}
+.grp{margin-top:22px}
+.grp h3{font-size:22px;margin-bottom:10px;color:var(--hot)}
+.grp h3 small{font-family:"Varela Round",sans-serif;font-size:15px;color:var(--muted);font-weight:400;margin-inline-start:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px}
+.task{position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--soft);border:2px solid var(--line);border-radius:18px;padding:10px 14px;min-height:66px;transition:background .2s,transform .15s}
+.task:active{transform:scale(.97)}
+.task .e{font-size:30px;line-height:1;flex:none}
+.task .l{flex:1}
+.task .l small{display:block;color:var(--muted);font-size:14px}
+.task .p{font-weight:700;color:var(--hot);white-space:nowrap;flex:none}
+.ck{width:30px;height:30px;border-radius:50%;border:3px solid var(--line);flex:none;display:grid;place-items:center;font-weight:700}
+.task[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.task[aria-pressed=true] .p,.task[aria-pressed=true] .l small{color:#fff}
+.task[aria-pressed=true] .ck{background:#fff;border-color:#fff;color:var(--teal)}
+.task.lk{opacity:.75}
+.fly{position:absolute;inset-inline-end:16px;top:4px;font-weight:700;color:var(--sun);font-size:22px;pointer-events:none;animation:fly .9s ease-out forwards;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+@keyframes fly{to{transform:translateY(-40px);opacity:0}}
+.bac{margin-top:26px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:var(--soft);border-radius:20px;padding:16px}
+.bac .ic{font-size:44px}
+.bac h3{font-size:22px;margin-bottom:4px}
+.bac p{margin:0}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{background:var(--hot);color:#fff;border-radius:14px;padding:0 16px;font-weight:700}
+.btn.alt{background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+</style>
+<section id="today" role="tabpanel">
+ <p class="note" id="nameHint" hidden data-t="nameHint">Papa : ouvre 🔒 pour écrire son prénom.</p>
+ <div class="day">
+  <button class="nav" id="prev" type="button" hidden aria-label="Jour précédent">‹</button>
+  <h2 id="dayT"></h2>
+  <button class="nav" id="next" type="button" hidden aria-label="Jour suivant">›</button>
+ </div>
+ <p class="prog" id="prog"></p>
+ <div class="pbar"><i id="pbar"></i></div>
+ <div class="perfect" id="perf"></div>
+ <div id="groups"></div>
+ <div class="bac">
+  <div class="ic">🧺</div>
+  <div>
+   <h3 data-t="bacT">Le bac des oublis</h3>
+   <p id="bacTxt"></p>
+   <div class="btns" id="bacBtns" hidden>
+    <button class="btn" id="bacAdd" type="button" data-t="bacAdd">+1 objet</button>
+    <button class="btn alt" id="bacOut" type="button" data-t="bacOut">Objet récupéré</button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.rw{background:var(--soft);border:2px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.rw.goal{border-color:var(--sun);box-shadow:0 0 0 3px var(--sun) inset}
+.rw .e{font-size:40px;line-height:1}
+.rw .n{font-weight:700;flex:1}
+.rw .c{font-family:Fredoka,sans-serif;font-size:24px;font-weight:700;color:var(--hot)}
+.rw .mb{height:10px;background:var(--bg);border-radius:99px;overflow:hidden}
+.rw .mb i{display:block;height:100%;background:var(--sun)}
+.rw .row{display:flex;gap:6px;flex-wrap:wrap}
+.rw .row .btn{flex:1}
+.hist{margin-top:28px}
+.hist h3{font-size:22px;margin-bottom:8px}
+.hist ul{list-style:none;margin:0;padding:0}
+.hist li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.hist li span:last-child{margin-inline-start:auto;color:var(--muted);white-space:nowrap}
+</style>
+<section id="shop" role="tabpanel" hidden>
+ <div class="shop" id="rewards"></div>
+ <div class="hist">
+  <h3 data-t="hist">Mes récompenses</h3>
+  <ul id="histL"></ul>
+ </div>
+</section>
+
+<style>
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px}
+.cols h3{font-size:24px;margin-bottom:10px;color:var(--hot)}
+.kr{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.kr li{background:var(--soft);border-radius:16px;padding:12px 14px;font-size:18px;display:flex;gap:12px;align-items:flex-start}
+.kr li b{font-size:24px;line-height:1.1}
+.tips{margin:0;padding-inline-start:20px}
+.tips li{margin-bottom:10px}
+.set{margin-top:28px;background:var(--soft);border-radius:20px;padding:16px}
+.set h3{font-size:22px;margin-bottom:10px}
+.set h4{margin:16px 0 6px;font-size:16px}
+.f{display:flex;gap:8px;flex-wrap:wrap}
+.f input{flex:1 1 140px;font-size:16px;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:0 12px}
+.f input[type=number]{flex:0 1 100px}
+#adjL{list-style:none;padding:0;margin:8px 0 0;color:var(--muted);font-size:15px}
+</style>
+<section id="rules" role="tabpanel" hidden>
+ <div class="cols">
+  <div>
+   <h3 data-t="kidRulesT">Mes règles</h3>
+   <ul class="kr" id="kidRules"></ul>
+  </div>
+  <div lang="fr" dir="ltr">
+   <h3>Pour papa</h3>
+   <ol class="tips">
+    <li><b>Lancement :</b> présente-le comme un jeu. Les premiers jours, coche avec elle et félicite tout de suite, précisément (« ton lit est super bien fait »).</li>
+    <li><b>Ne retire jamais d'étoiles gagnées.</b> Pour les affaires qui traînent, c'est le bac des oublis : l'objet est confisqué, elle le récupère avec une mini-mission (ranger 5 jouets, plier 3 habits…). Le bocal reste un endroit positif.</li>
+    <li><b>« Rien ne traîne »</b> se valide par toi seulement, à l'inspection du soir (2 ⭐). C'est la mission qui vise directement ton problème.</li>
+    <li><b>Première récompense en 2 jours environ</b> (30 ⭐) pour qu'elle voie que ça marche, puis aide-la à économiser pour un objectif (bouton « Objectif » en mode papa).</li>
+    <li><b>Garde partagée :</b> seuls les jours chez toi comptent, rien ne se perd les autres jours. Ne compare pas avec l'autre maison.</li>
+    <li><b>Tout ne se paie pas.</b> Si elle demande « ça rapporte combien ? » pour chaque geste, rappelle que certaines choses se font parce qu'on est une famille.</li>
+    <li><b>Dans 1 à 2 mois</b>, quand les routines sont acquises, remplace-les par des missions plus grandes (je peux modifier la liste).</li>
+    <li><b>Code papa par défaut : 1234.</b> Change-le dans les réglages ci-dessous.</li>
+   </ol>
+  </div>
+ </div>
+ <div class="set" id="settings" hidden>
+  <h3 data-t="setT">Réglages</h3>
+  <h4 data-t="nameL">Prénom</h4>
+  <div class="f"><input id="nameIn" maxlength="30" autocomplete="off"><button class="btn" id="nameSave" type="button" data-t="save">Enregistrer</button></div>
+  <h4 data-t="pinL">Nouveau code (4 chiffres)</h4>
+  <div class="f"><input id="pinNew" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password"><button class="btn" id="pinSave" type="button" data-t="save">Enregistrer</button></div>
+  <h4 data-t="adjT">Ajouter ou retirer des étoiles</h4>
+  <div class="f"><input id="adjAmt" type="number" step="1" placeholder="+5 ou -3"><input id="adjWhy" maxlength="60" placeholder="Pourquoi"><button class="btn" id="adjGo" type="button" data-t="add">Valider</button></div>
+  <ul id="adjL"></ul>
+  <h4>Sauvegarde</h4>
+  <p style="margin:0 0 8px;color:var(--muted);font-size:15px" lang="fr" dir="ltr">Les étoiles sont gardées sur ce téléphone. De temps en temps, appuie sur « Copier la sauvegarde » et colle le texte dans tes notes. Pour récupérer, colle-le ici puis « Restaurer ».</p>
+  <textarea id="bkTxt" rows="3" style="width:100%;font-size:16px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:8px;-webkit-user-select:text;user-select:text"></textarea>
+  <div class="btns"><button class="btn" id="bkMake" type="button">Copier la sauvegarde</button><button class="btn alt" id="bkLoad" type="button">Restaurer</button></div>
+  <div class="btns"><button class="btn alt" id="exit" type="button" data-t="exit">Quitter le mode papa</button></div>
+ </div>
+</section>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:20;padding:16px}
+.dlg{background:var(--bg);border-radius:22px;padding:20px;width:min(340px,100%);display:grid;gap:12px}
+.dlg h3{font-size:24px}
+.dlg input{font-size:28px;text-align:center;letter-spacing:.4em;min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--soft)}
+#err{color:var(--hot);margin:0;min-height:1.5em}
+.toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#2b1d1a;color:#fff;border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;z-index:30;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast button{color:var(--sun);font-weight:700;padding:0 10px}
+</style>
+<div class="ov" id="pinOv" hidden>
+ <form class="dlg" id="pinF">
+  <h3 data-t="pinT">Code de papa</h3>
+  <input id="pinIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Code">
+  <p id="err"></p>
+  <div class="f"><button class="btn alt" id="pinX" type="button" data-t="cancel">Annuler</button><button class="btn" type="submit" data-t="ok">OK</button></div>
+ </form>
+</div>
+<div id="gate" style="position:fixed;inset:0;z-index:50;background:#ff6b4a;color:#fff;display:grid;place-items:center;padding:24px">
+ <form id="gateF" style="display:grid;gap:16px;justify-items:center;width:min(320px,100%)">
+  <div style="font-size:64px;line-height:1">⭐</div>
+  <h1 style="font-size:34px;text-align:center">Missions et étoiles</h1>
+  <input id="gateIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Code d'entrée" style="width:100%;font-size:32px;text-align:center;letter-spacing:.5em;min-height:60px;border-radius:16px;border:0;color:#2b1d1a;background:#fff">
+  <p id="gateErr" style="margin:0;min-height:1.5em;font-weight:700"></p>
+  <button type="submit" class="btn" style="width:100%;background:#fff;color:#c33a1c;font-size:20px">Entrer</button>
+ </form>
+</div>
+<script>
+{
+const ok=(()=>{try{return localStorage.getItem('etoiles-entree')==='1'}catch(e){return false}})();
+const g=document.getElementById('gate');
+if(ok)g.remove();else{
+ const H='4b9a7f50c0bb198c6f5414c5a8459f5d216d34ab521ea94c060ea35cac66f900';
+ const sha=async s=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+ document.getElementById('gateF').addEventListener('submit',async e=>{e.preventDefault();const i=document.getElementById('gateIn');
+  let good=false;try{good=(await sha(i.value.trim()))===H}catch(err){good=false}
+  if(good){try{localStorage.setItem('etoiles-entree','1')}catch(err){}g.remove()}
+  else{document.getElementById('gateErr').textContent='Mauvais code';i.value=''}});
+}
+}
+</script>
+<div class="toast" id="toast" hidden><span id="toastT"></span><button id="toastB" type="button" hidden></button></div>
+
+<script>
+{
+const TASKS=[
+ {id:'m1',g:'m',e:'🛏️',p:1,fr:'Faire mon lit',he:'לסדר את המיטה'},
+ {id:'m2',g:'m',e:'👗',p:1,fr:"M'habiller toute seule",he:'להתלבש לבד'},
+ {id:'m3',g:'m',e:'🪥',p:1,fr:'Me brosser les dents',he:'לצחצח שיניים'},
+ {id:'a1',g:'a',e:'👟',p:1,fr:'Ranger mes chaussures',he:'לשים את הנעליים במקום'},
+ {id:'a2',g:'a',e:'🎒',p:1,fr:'Vider mon cartable et ma boîte à goûter',he:'לרוקן את התיק ואת קופסת האוכל'},
+ {id:'a3',g:'a',e:'✏️',p:2,fr:'Faire mes devoirs',he:'להכין שיעורי בית'},
+ {id:'s1',g:'s',e:'🍽️',p:1,fr:'Débarrasser mon assiette',he:'לפנות את הצלחת שלי'},
+ {id:'s3',g:'s',e:'🧸',p:2,fr:'5 minutes de rangement dans ma chambre',he:'5 דקות לסדר את החדר'},
+ {id:'s4',g:'s',e:'📚',p:1,fr:'Préparer cartable et habits pour demain',he:'להכין תיק ובגדים למחר'},
+ {id:'s5',g:'s',e:'🛁',p:1,fr:'Douche et dents',he:'מקלחת וצחצוח שיניים'},
+ {id:'s7',g:'s',e:'🧺',p:1,fr:'Après la douche : habits au sale et serviette remise à sa place',he:'אחרי המקלחת: בגדים לכביסה ומגבת במקום'},
+ {id:'s6',g:'s',e:'🏠',p:2,fr:'Rien ne traîne dans la maison',he:'שום דבר לא זרוק בבית',dad:1},
+ {id:'b1',g:'b',e:'👕',p:2,fr:'Plier le linge avec papa',he:'לקפל כביסה עם אבא'},
+ {id:'b2',g:'b',e:'🧦',p:1,fr:'Trier les chaussettes par paires',he:'להתאים זוגות גרביים'},
+ {id:'b3',g:'b',e:'🍳',p:2,fr:'Aider à cuisiner',he:'לעזור לבשל'},
+ {id:'b4',g:'b',e:'🛒',p:2,fr:'Ranger les courses',he:'לסדר את הקניות'},
+ {id:'b5',g:'b',e:'🪴',p:1,fr:'Arroser les plantes',he:'להשקות את העציצים'},
+ {id:'b7',g:'b',e:'💛',p:2,fr:"Aider sans qu'on me le demande",he:'לעזור בלי שמבקשים ממני'}
+];
+const REW=[
+ {id:'r3',e:'📺',c:30,fr:"15 minutes d'écran en plus",he:'עוד 15 דקות מסך'},
+ {id:'r4',e:'🌙',c:40,fr:'Me coucher 15 minutes plus tard',he:'ללכת לישון 15 דקות מאוחר יותר'},
+ {id:'r5',e:'🍕',c:50,fr:'Choisir le dîner',he:'לבחור את ארוחת הערב'},
+ {id:'r7',e:'🍿',c:70,fr:'Soirée film et popcorn',he:'ערב סרט עם פופקורן'},
+ {id:'r6',e:'🎂',c:80,fr:'Faire un gâteau avec papa',he:'לאפות עוגה עם אבא'},
+ {id:'r8',e:'🍦',c:100,fr:'Sortie glace ou parc',he:'גלידה או יציאה לפארק'},
+ {id:'r9',e:'👭',c:120,fr:'Inviter une copine',he:'להזמין חברה'},
+ {id:'r10',e:'🎁',c:200,fr:'Un petit cadeau',he:'מתנה קטנה'},
+ {id:'r11',e:'🎡',c:400,fr:'Une grande sortie de mon choix',he:'יציאה גדולה לבחירתי'}
+];
+const LVL=[[0,'Petite aide','עוזרת קטנה'],[50,'Super aide','עוזרת על'],[150,'Championne','אלופה'],[300,'Super-héroïne','גיבורת על'],[600,'Légende de la maison','האגדה של הבית']];
+const GR={m:['gm','☀️'],a:['ga','🎒'],s:['gs','🌙'],b:['gb','⭐']};
+const KR={fr:['Je coche une mission seulement quand elle est vraiment finie.','Toutes mes missions de la journée = 2 étoiles bonus.',"Un objet qui traîne va dans le bac des oublis. Pour le récupérer, je fais une mini-mission.",'Je choisis ma récompense dans la boutique avec papa.',"Mes étoiles ne s'envolent jamais : je peux économiser pour un gros cadeau."],
+he:['אני מסמנת משימה רק כשהיא באמת גמורה.','כל המשימות של היום = עוד 2 כוכבים בונוס.','חפץ שזרוק הולך לקופסת השכחה. כדי לקבל אותו בחזרה, אני עושה משימה קטנה.','אני בוחרת פרס בחנות יחד עם אבא.','הכוכבים שלי לא נעלמים: אפשר לחסוך לפרס גדול.']};
+const T={
+fr:{title:'Les missions de',parent:'Papa',stars:'étoiles dans mon bocal',today:"Aujourd'hui",shop:'Boutique',rules:'Règles',gm:'Le matin',ga:"Après l'école",gs:'Le soir',gb:'Missions bonus',gbSub:'pour gagner encore plus',
+prog:(n,t)=>`${n} missions sur ${t}`,perfect:'Journée parfaite ! +2 étoiles bonus',perfHint:n=>`Encore ${n} mission${n>1?'s':''} et c'est la journée parfaite (+2 ⭐)`,check:'Papa vérifie le soir',
+exch:'Échanger',ask:'Demande à papa',missing:n=>`Encore ${n} ⭐`,goalTo:(n,x)=>`Plus que ${n} ⭐ pour : ${x}`,goalOk:x=>`Tu peux avoir : ${x} !`,
+bacT:'Le bac des oublis',bacTxt:n=>n?`${n} objet${n>1?'s':''} dans le bac. Pour en récupérer un : une mini-mission avec papa.`:'Le bac est vide. Bravo, rien ne traîne !',bacAdd:'+1 objet',bacOut:'Objet récupéré',
+hist:'Mes récompenses',none:'Pas encore de récompense. Bientôt !',goalBtn:'Objectif',isGoal:'Mon objectif',name0:'ma championne',wait:'Un instant…',
+saveErr:'Pas sauvegardé, réessaie',localNote:'Sauvegardé seulement sur cet appareil.',slow:'Connexion lente… patiente un peu.',pinT:'Code de papa',pinBad:'Mauvais code',ok:'OK',cancel:'Annuler',undo:'Annuler',
+bought:x=>`Récompense : ${x} !`,poor:"Pas encore assez d'étoiles",parentOn:'Mode papa activé',prev:'Jour précédent',next:'Jour suivant',kidRulesT:'Mes règles',setT:'Réglages',nameL:'Prénom',
+pinL:'Nouveau code (4 chiffres)',save:'Enregistrer',adjT:'Ajouter ou retirer des étoiles',add:'Valider',exit:'Quitter le mode papa',saved:'Enregistré',nameHint:'Papa : ouvre 🔒 pour écrire son prénom.',
+earned:n=>`${n} étoiles gagnées depuis le début`,pinShort:'4 chiffres',locale:'fr-FR',bravo:'Bravo !'},
+he:{title:'המשימות של',parent:'אבא',stars:'כוכבים בצנצנת שלי',today:'היום',shop:'חנות',rules:'כללים',gm:'בבוקר',ga:'אחרי בית הספר',gs:'בערב',gb:'משימות בונוס',gbSub:'כדי להרוויח עוד',
+prog:(n,t)=>`${n} מתוך ${t} משימות`,perfect:'יום מושלם! עוד 2 כוכבים בונוס',perfHint:n=>`עוד ${n} ויש יום מושלם (+2 ⭐)`,check:'אבא בודק בערב',
+exch:'להחליף',ask:'לבקש מאבא',missing:n=>`עוד ${n} ⭐`,goalTo:(n,x)=>`עוד ${n} ⭐ עד: ${x}`,goalOk:x=>`אפשר לקבל: ${x}!`,
+bacT:'קופסת השכחה',bacTxt:n=>n?(n===1?'חפץ אחד בקופסה.':`${n} חפצים בקופסה.`)+' כדי לקבל חפץ בחזרה: משימה קטנה עם אבא.':'הקופסה ריקה. כל הכבוד, שום דבר לא זרוק!',bacAdd:'+1 חפץ',bacOut:'חפץ הוחזר',
+hist:'הפרסים שלי',none:'עוד אין פרסים. בקרוב!',goalBtn:'מטרה',isGoal:'המטרה שלי',name0:'האלופה שלי',wait:'רגע…',
+saveErr:'לא נשמר, נסו שוב',localNote:'נשמר רק במכשיר הזה.',slow:'החיבור איטי… עוד רגע.',pinT:'הקוד של אבא',pinBad:'קוד שגוי',ok:'אישור',cancel:'ביטול',undo:'ביטול',
+bought:x=>`פרס: ${x}!`,poor:'עוד אין מספיק כוכבים',parentOn:'מצב אבא פעיל',prev:'יום קודם',next:'יום הבא',kidRulesT:'הכללים שלי',setT:'הגדרות',nameL:'שם',
+pinL:'קוד חדש (4 ספרות)',save:'לשמור',adjT:'להוסיף או להוריד כוכבים',add:'אישור',exit:'לצאת ממצב אבא',saved:'נשמר',nameHint:'אבא: לפתוח 🔒 כדי לכתוב את השם שלה.',
+earned:n=>`${n} כוכבים מההתחלה`,pinShort:'4 ספרות',locale:'he-IL',bravo:'כל הכבוד!'}
+};
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const fromKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const ESS=TASKS.filter(t=>t.g!=='b');
+
+let S={cfg:{},bac:0,days:{},spends:{},adj:{}};
+let mode='load',db=null,dad=false,tab='today',viewKey=key(new Date()),loaded=false;
+const LS='missions-etoiles-v1';
+const lang=()=>S.cfg.lang==='he'?'he':'fr';
+const L=()=>T[lang()];
+const nm=o=>o[lang()];
+
+function dayPts(d){if(!d||!d.done)return 0;let p=0;for(const v of Object.values(d.done))p+=Number(v)||0;if(ESS.every(t=>d.done[t.id]))p+=2;return p}
+function totals(){
+ let earned=0,bal=0;
+ for(const d of Object.values(S.days)){const p=dayPts(d);earned+=p;bal+=p}
+ for(const a of Object.values(S.adj)){const v=Number(a.d)||0;bal+=v;if(v>0)earned+=v}
+ for(const s of Object.values(S.spends))bal-=Number(s.c)||0;
+ return {earned,bal:Math.max(0,bal)};
+}
+
+/* storage */
+function lsLoad(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j)S=Object.assign(S,j)}catch(e){}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+const queue={};
+function local(path,data){
+ const [c,id]=path.split('/');
+ if(c==='state'){if(id==='config')S.cfg=data||{};else S.bac=data?data.count|0:0}
+ else{const k=c==='adjust'?'adj':c;if(data)S[k][id]=data;else delete S[k][id]}
+}
+function put(path,data){
+ if(mode==='load'){toast(L().wait);return false}
+ local(path,data);render();
+ if(mode==='db'){queue[path]=(queue[path]||Promise.resolve()).then(()=>data?db.doc(path).set(data):db.doc(path).delete()).catch(()=>toast(L().saveErr))}
+ else lsSave();
+ return true;
+}
+function sub(){
+ let n=0;const need=5;
+ const done=()=>{if(++n>=need&&!loaded){loaded=true;clearTimeout(slowT)}render()};
+ const fail=()=>toast(L().saveErr);
+ const once=f=>{let first=true;return s=>{f(s);if(first){first=false;done()}else render()}};
+ db.doc('state/config').onSnapshot(once(s=>{S.cfg=s.exists?{...s.data()}:{}}),fail);
+ db.doc('state/bac').onSnapshot(once(s=>{S.bac=s.exists?(s.data().count|0):0}),fail);
+ for(const [c,k] of [['days','days'],['spends','spends'],['adjust','adj']])
+  db.collection(c).onSnapshot(once(s=>{const o={};for(const d of s.docs){const v=d.data();const id=d.id||v.id;if(id)o[id]={...v}}S[k]=o}),fail);
+}
+let slowT=setTimeout(()=>{if(!loaded){$('status').textContent=L().slow;$('status').hidden=false}},10000);
+
+/* jar */
+const starPath=(cx,cy,r)=>{let p='';for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?r*.45:r;p+=(i?'L':'M')+(cx+rr*Math.cos(a)).toFixed(1)+' '+(cy+rr*Math.sin(a)).toFixed(1)}return p+'Z'};
+const SPOTS=[];for(let row=0;row<6;row++)for(let c=0;c<4;c++)SPOTS.push([50+c*20+(row%2?10:0)-(c===3&&row%2?40:0),182-row*21+((c*7)%5)-2]);
+
+/* render */
+function render(){
+ const t=L(),he=lang()==='he';
+ document.documentElement.lang=he?'he':'fr';document.documentElement.dir=he?'rtl':'ltr';
+ for(const el of document.querySelectorAll('[data-t]')){const v=t[el.dataset.t];if(typeof v==='string')el.textContent=v}
+ $('lang').textContent=he?'Français':'עברית';
+ $('lock').classList.toggle('on',dad);
+ $('kname').textContent=S.cfg.name||t.name0;
+ if(loaded)$('status').hidden=true;
+ $('nameHint').hidden=!loaded||!!S.cfg.name||dad;
+
+ const {earned,bal}=totals();
+ $('bal').textContent=bal;
+ let lv=LVL[0];for(const l of LVL)if(earned>=l[0])lv=l;
+ $('lvl').textContent=(he?lv[2]:lv[1]);$('lvl').title=t.earned(earned);
+ const goal=REW.find(r=>r.id===S.cfg.goal)||REW.find(r=>r.c>bal)||REW[REW.length-1];
+ $('goalTxt').textContent=bal>=goal.c?t.goalOk(nm(goal)):t.goalTo(goal.c-bal,nm(goal));
+ $('goalBar').style.width=Math.min(100,bal/goal.c*100)+'%';
+ const ns=bal?Math.max(1,Math.round(Math.min(1,bal/goal.c)*SPOTS.length)):0;
+ $('stars').innerHTML=SPOTS.slice(0,ns).map(([x,y],i)=>`<path d="${starPath(x,y,9)}" fill="${i%3?'#ffc93c':'#ffe08a'}" stroke="#e9a91b" stroke-width="1.5"/>`).join('');
+
+ for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',b.dataset.tab===tab);
+ for(const id of ['today','shop','rules'])$(id).hidden=id!==tab;
+
+ /* today */
+ const tk=key(new Date());if(!dad)viewKey=tk;
+ const d=S.days[viewKey]||{done:{}};const dn=d.done||{};
+ let ds=new Intl.DateTimeFormat(t.locale,{weekday:'long',day:'numeric',month:'long'}).format(fromKey(viewKey));
+ $('dayT').textContent=(viewKey===tk?t.today+' · ':'')+ds;
+ $('prev').hidden=!dad;$('next').hidden=!dad||viewKey>=tk;
+ $('prev').textContent=he?'›':'‹';$('next').textContent=he?'‹':'›';
+ $('prev').setAttribute('aria-label',t.prev);$('next').setAttribute('aria-label',t.next);
+ const ndone=ESS.filter(x=>dn[x.id]).length;
+ $('prog').textContent=t.prog(ndone,ESS.length)+' · ⭐ '+dayPts(d);
+ $('pbar').style.width=ndone/ESS.length*100+'%';
+ $('perf').textContent=ndone===ESS.length?'🎉 '+t.perfect:t.perfHint(ESS.length-ndone);
+ $('perf').style.background=ndone===ESS.length?'':'var(--soft)';$('perf').style.color=ndone===ESS.length?'':'var(--ink)';
+ $('groups').innerHTML=Object.entries(GR).map(([g,[lab,ic]])=>`<div class="grp"><h3>${ic} ${esc(t[lab])}${g==='b'?`<small>${esc(t.gbSub)}</small>`:''}</h3><div class="grid">`+
+  TASKS.filter(x=>x.g===g).map(x=>{const on=!!dn[x.id],lk=x.dad&&!dad;return `<button type="button" class="task${lk?' lk':''}" data-task="${x.id}" aria-pressed="${on}"><span class="e">${x.e}</span><span class="l">${esc(nm(x))}${x.dad?`<small>🔒 ${esc(t.check)}</small>`:''}</span><span class="p">+${x.p} ⭐</span><span class="ck">${on?'✓':''}</span></button>`}).join('')+`</div></div>`).join('');
+ $('bacTxt').textContent=t.bacTxt(S.bac);$('bacBtns').hidden=!dad;$('bacOut').disabled=!S.bac;
+
+ /* shop */
+ $('rewards').innerHTML=REW.map(r=>{const can=bal>=r.c,g=S.cfg.goal===r.id;return `<div class="rw${g?' goal':''}"><span class="e">${r.e}</span><span class="n">${esc(nm(r))}${g?` · ${esc(t.isGoal)}`:''}</span><span class="c">${r.c} ⭐</span><div class="mb"><i style="width:${Math.min(100,bal/r.c*100)}%"></i></div><div class="row">`+
+  (dad?`<button type="button" class="btn" data-buy="${r.id}"${can?'':' disabled style="opacity:.45"'}>${esc(t.exch)}</button><button type="button" class="btn alt" data-goal="${r.id}">${g?'★':'☆'} ${esc(t.goalBtn)}</button>`
+   :`<span>${can?'✅ '+esc(t.ask):esc(t.missing(r.c-bal))}</span>`)+`</div></div>`}).join('');
+ const sp=Object.values(S.spends).sort((a,b)=>b.at-a.at).slice(0,10);
+ $('histL').innerHTML=sp.length?sp.map(s=>{const r=REW.find(x=>x.id===s.r);return `<li><span>${r?r.e:'🎁'}</span><span>${esc(r?nm(r):(s.fr||''))}</span><span>−${Number(s.c)||0} ⭐ · ${esc(new Intl.DateTimeFormat(t.locale,{day:'numeric',month:'short'}).format(new Date(s.at)))}</span></li>`}).join(''):`<li>${esc(t.none)}</li>`;
+
+ /* rules */
+ $('kidRules').innerHTML=KR[lang()].map((r,i)=>`<li><b>${['✅','🎉','🧺','🛍️','🫙'][i]}</b><span>${esc(r)}</span></li>`).join('');
+ $('settings').hidden=!dad;
+ const ad=Object.values(S.adj).sort((a,b)=>b.at-a.at).slice(0,5);
+ $('adjL').innerHTML=ad.map(a=>`<li>${(a.d>0?'+':'')+esc(a.d)} ⭐ · ${esc(a.why||'')}</li>`).join('');
+}
+
+/* toast */
+let tt;
+function toast(msg,btn,fn){
+ $('toastT').textContent=msg;const b=$('toastB');b.hidden=!btn;if(btn){b.textContent=btn;b.onclick=()=>{fn();$('toast').hidden=true}}
+ $('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,btn?6000:2600);
+}
+
+/* actions */
+function toggle(id,el){
+ const x=TASKS.find(t=>t.id===id);if(!x)return;
+ if(x.dad&&!dad){toast('🔒 '+L().check);return}
+ const k=viewKey,cur=S.days[k]||{id:k,done:{}};
+ const done={...(cur.done||{})};const was=ESS.every(t=>done[t.id]);
+ if(done[id])delete done[id];else done[id]=x.p;
+ if(!put('days/'+k,{id:k,done}))return;
+ if(done[id]){
+  const card=document.querySelector(`[data-task="${id}"]`);
+  if(card){const f=document.createElement('span');f.className='fly';f.textContent='+'+x.p+' ⭐';card.appendChild(f);setTimeout(()=>f.remove(),900)}
+  if(!was&&ESS.every(t=>done[t.id]))toast('🎉 '+L().perfect);
+ }
+}
+document.addEventListener('click',e=>{
+ const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;render();return}
+ const ts=e.target.closest('[data-task]');if(ts){toggle(ts.dataset.task,ts);return}
+ const by=e.target.closest('[data-buy]');if(by&&dad){
+  const r=REW.find(x=>x.id===by.dataset.buy);if(!r)return;
+  if(totals().bal<r.c){toast(L().poor);return}
+  const id='s'+Date.now();
+  if(put('spends/'+id,{id,r:r.id,c:r.c,at:Date.now(),fr:r.fr}))toast('🎁 '+L().bought(nm(r)),L().undo,()=>put('spends/'+id,null));
+  return}
+ const gl=e.target.closest('[data-goal]');if(gl&&dad){const g=gl.dataset.goal;put('state/config',{...S.cfg,goal:S.cfg.goal===g?null:g});return}
+});
+$('lang').onclick=()=>{const l=lang()==='he'?'fr':'he';if(mode==='load'){S.cfg={...S.cfg,lang:l};render()}else put('state/config',{...S.cfg,lang:l})};
+$('prev').onclick=()=>{const d=fromKey(viewKey);d.setDate(d.getDate()-1);viewKey=key(d);render()};
+$('next').onclick=()=>{const d=fromKey(viewKey);d.setDate(d.getDate()+1);if(key(d)<=key(new Date()))viewKey=key(d);render()};
+$('bacAdd').onclick=()=>put('state/bac',{count:S.bac+1});
+$('bacOut').onclick=()=>{if(S.bac)put('state/bac',{count:S.bac-1})};
+$('lock').onclick=()=>{if(dad){dad=false;viewKey=key(new Date());render();return}$('pinIn').value='';$('err').textContent='';$('pinOv').hidden=false;$('pinIn').focus()};
+$('pinX').onclick=()=>{$('pinOv').hidden=true};
+$('pinF').addEventListener('submit',e=>{e.preventDefault();
+ if($('pinIn').value===(S.cfg.pin||'1234')){dad=true;$('pinOv').hidden=true;$('nameIn').value=S.cfg.name||'';render();toast('🔓 '+L().parentOn)}
+ else{$('err').textContent=L().pinBad;$('pinIn').value=''}});
+$('exit').onclick=()=>{dad=false;viewKey=key(new Date());tab='today';render()};
+$('nameSave').onclick=()=>{const v=$('nameIn').value.trim();if(put('state/config',{...S.cfg,name:v}))toast(L().saved)};
+$('pinSave').onclick=()=>{const v=$('pinNew').value.trim();if(!/^\d{4}$/.test(v)){toast(L().pinShort);return}if(put('state/config',{...S.cfg,pin:v})){$('pinNew').value='';toast(L().saved)}};
+$('adjGo').onclick=()=>{const v=parseInt($('adjAmt').value,10);if(!v)return;const id='a'+Date.now();
+ if(put('adjust/'+id,{id,d:v,why:$('adjWhy').value.trim().slice(0,60),at:Date.now()})){$('adjAmt').value='';$('adjWhy').value='';toast(L().saved,L().undo,()=>put('adjust/'+id,null))}};
+
+/* start */
+render();
+mode='local';lsLoad();loaded=true;clearTimeout(slowT);render();
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+$('bkMake').onclick=()=>{$('bkTxt').value=JSON.stringify(S);$('bkTxt').select();try{navigator.clipboard.writeText($('bkTxt').value).then(()=>toast(L().saved))}catch(e){}};
+$('bkLoad').onclick=()=>{try{const j=JSON.parse($('bkTxt').value);if(!j||typeof j!=='object'||!j.days)throw 0;S=Object.assign({cfg:{},bac:0,days:{},spends:{},adj:{}},j);lsSave();render();toast(L().saved)}catch(e){toast('Code invalide')}};
+}
+</script>
+</body>
+</html>
