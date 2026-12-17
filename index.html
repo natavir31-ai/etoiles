@@ -85,7 +85,7 @@ main{padding-top:18px;padding-bottom:max(60px,calc(env(safe-area-inset-bottom,0p
 <nav><div class="wrap" role="tablist">
  <button type="button" role="tab" data-tab="today" aria-selected="true" data-t="today">Aujourd'hui</button>
  <button type="button" role="tab" data-tab="shop" aria-selected="false" data-t="shop">Boutique</button>
- <button type="button" role="tab" data-tab="rules" aria-selected="false" data-t="rules">Règles</button>
+ <button type="button" role="tab" data-tab="rules" aria-selected="false" data-t="setT" id="tabSet" hidden>Réglages</button>
 </div></nav>
 
 <main class="wrap">
@@ -125,7 +125,6 @@ main{padding-top:18px;padding-bottom:max(60px,calc(env(safe-area-inset-bottom,0p
 .btn.alt{background:var(--bg);color:var(--ink);border:2px solid var(--line)}
 </style>
 <section id="today" role="tabpanel">
- <p class="note" id="nameHint" hidden data-t="nameHint">Papa : ouvre 🔒 pour écrire son prénom.</p>
  <div class="day">
   <button class="nav" id="prev" type="button" hidden aria-label="Jour précédent">‹</button>
   <h2 id="dayT"></h2>
@@ -190,25 +189,6 @@ main{padding-top:18px;padding-bottom:max(60px,calc(env(safe-area-inset-bottom,0p
 #adjL{list-style:none;padding:0;margin:8px 0 0;color:var(--muted);font-size:15px}
 </style>
 <section id="rules" role="tabpanel" hidden>
- <div class="cols">
-  <div>
-   <h3 data-t="kidRulesT">Mes règles</h3>
-   <ul class="kr" id="kidRules"></ul>
-  </div>
-  <div lang="fr" dir="ltr">
-   <h3>Pour papa</h3>
-   <ol class="tips">
-    <li><b>Lancement :</b> présente-le comme un jeu. Les premiers jours, coche avec elle et félicite tout de suite, précisément (« ton lit est super bien fait »).</li>
-    <li><b>Ne retire jamais d'étoiles gagnées.</b> Pour les affaires qui traînent, c'est le bac des oublis : l'objet est confisqué, elle le récupère avec une mini-mission (ranger 5 jouets, plier 3 habits…). Le bocal reste un endroit positif.</li>
-    <li><b>« Rien ne traîne »</b> se valide par toi seulement, à l'inspection du soir (2 ⭐). C'est la mission qui vise directement ton problème.</li>
-    <li><b>Première récompense en 2 jours environ</b> (30 ⭐) pour qu'elle voie que ça marche, puis aide-la à économiser pour un objectif (bouton « Objectif » en mode papa).</li>
-    <li><b>Garde partagée :</b> seuls les jours chez toi comptent, rien ne se perd les autres jours. Ne compare pas avec l'autre maison.</li>
-    <li><b>Tout ne se paie pas.</b> Si elle demande « ça rapporte combien ? » pour chaque geste, rappelle que certaines choses se font parce qu'on est une famille.</li>
-    <li><b>Dans 1 à 2 mois</b>, quand les routines sont acquises, remplace-les par des missions plus grandes (je peux modifier la liste).</li>
-    <li><b>Code papa : 2019.</b> Il sert à valider la boutique, corriger les étoiles et tout remettre à zéro (par exemple chaque mois).</li>
-   </ol>
-  </div>
- </div>
  <div class="set" id="settings" hidden>
   <h3 data-t="setT">Réglages</h3>
   <h4 data-t="nameL">Prénom</h4>
@@ -249,6 +229,7 @@ main{padding-top:18px;padding-bottom:max(60px,calc(env(safe-area-inset-bottom,0p
 <div class="ov" id="pinOv" hidden>
  <form class="dlg" id="pinF">
   <h3 data-t="pinT">Code de papa</h3>
+  <p id="pinT2" style="margin:0;font-weight:700"></p>
   <input id="pinIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Code">
   <p id="err"></p>
   <div class="f"><button class="btn alt" id="pinX" type="button" data-t="cancel">Annuler</button><button class="btn" type="submit" data-t="ok">OK</button></div>
@@ -325,7 +306,7 @@ hist:'Mes récompenses',none:'Pas encore de récompense. Bientôt !',goalBtn:'Ob
 saveErr:'Pas sauvegardé, réessaie',localNote:'Sauvegardé seulement sur cet appareil.',slow:'Connexion lente… patiente un peu.',pinT:'Code de papa',pinBad:'Mauvais code',ok:'OK',cancel:'Annuler',undo:'Annuler',
 bought:x=>`Récompense : ${x} !`,poor:"Pas encore assez d'étoiles",parentOn:'Mode papa activé',prev:'Jour précédent',next:'Jour suivant',kidRulesT:'Mes règles',setT:'Réglages',nameL:'Prénom',
 pinL:'Nouveau code (4 chiffres)',save:'Enregistrer',adjT:'Ajouter ou retirer des étoiles',add:'Valider',exit:'Quitter le mode papa',saved:'Enregistré',nameHint:'Papa : ouvre 🔒 pour écrire son prénom.',
-earned:n=>`${n} étoiles gagnées depuis le début`,rsT:'Remettre à zéro',rsTxt:'Efface toutes les étoiles, les récompenses, les corrections et le bac. Le prénom, le code et la langue restent.',rsBtn:'Tout remettre à zéro',rsQ:'Tout remettre à zéro ?',rsQ2:'Le bocal repart à 0 étoile. Tu pourras annuler juste après.',rsDone:'Tout est remis à zéro',bkT:'Sauvegarde',bkTxtL:'Les étoiles sont gardées sur ce téléphone. De temps en temps, copie la sauvegarde et colle le texte dans tes notes. Pour récupérer, colle-le ici puis Restaurer.',bkMake:'Copier la sauvegarde',bkLoad:'Restaurer',bad:'Code invalide',pinShort:'4 chiffres',locale:'fr-FR',bravo:'Bravo !'},
+earned:n=>`${n} étoiles gagnées depuis le début`,rsT:'Remettre à zéro',rsTxt:'Efface toutes les étoiles, les récompenses, les corrections et le bac. Le prénom, le code et la langue restent.',rsBtn:'Tout remettre à zéro',rsQ:'Tout remettre à zéro ?',rsQ2:'Le bocal repart à 0 étoile. Tu pourras annuler juste après.',rsDone:'Tout est remis à zéro',bkT:'Sauvegarde',bkTxtL:'Les étoiles sont gardées sur ce téléphone. De temps en temps, copie la sauvegarde et colle le texte dans tes notes. Pour récupérer, colle-le ici puis Restaurer.',bkMake:'Copier la sauvegarde',bkLoad:'Restaurer',bad:'Code invalide',confirmBuy:x=>`Papa confirme : ${x}`,pinShort:'4 chiffres',locale:'fr-FR',bravo:'Bravo !'},
 he:{title:'המשימות של',parent:'אבא',stars:'כוכבים בצנצנת שלי',today:'היום',shop:'חנות',rules:'כללים',gm:'בבוקר',ga:'אחרי בית הספר',gs:'בערב',gb:'משימות בונוס',gbSub:'כדי להרוויח עוד',
 prog:(n,t)=>`${n} מתוך ${t} משימות`,perfect:'יום מושלם! עוד 2 כוכבים בונוס',perfHint:n=>`עוד ${n} ויש יום מושלם (+2 ⭐)`,check:'אבא בודק בערב',
 exch:'להחליף',ask:'לבקש מאבא',missing:n=>`עוד ${n} ⭐`,goalTo:(n,x)=>`עוד ${n} ⭐ עד: ${x}`,goalOk:x=>`אפשר לקבל: ${x}!`,
@@ -334,7 +315,7 @@ hist:'הפרסים שלי',none:'עוד אין פרסים. בקרוב!',goalBtn:
 saveErr:'לא נשמר, נסו שוב',localNote:'נשמר רק במכשיר הזה.',slow:'החיבור איטי… עוד רגע.',pinT:'הקוד של אבא',pinBad:'קוד שגוי',ok:'אישור',cancel:'ביטול',undo:'ביטול',
 bought:x=>`פרס: ${x}!`,poor:'עוד אין מספיק כוכבים',parentOn:'מצב אבא פעיל',prev:'יום קודם',next:'יום הבא',kidRulesT:'הכללים שלי',setT:'הגדרות',nameL:'שם',
 pinL:'קוד חדש (4 ספרות)',save:'לשמור',adjT:'להוסיף או להוריד כוכבים',add:'אישור',exit:'לצאת ממצב אבא',saved:'נשמר',nameHint:'אבא: לפתוח 🔒 כדי לכתוב את השם שלה.',
-earned:n=>`${n} כוכבים מההתחלה`,rsT:'לאפס הכול',rsTxt:'מוחק את כל הכוכבים, הפרסים, התיקונים והקופסה. השם, הקוד והשפה נשארים.',rsBtn:'לאפס הכול',rsQ:'לאפס הכול?',rsQ2:'הצנצנת חוזרת ל-0 כוכבים. אפשר לבטל מיד אחרי.',rsDone:'הכול אופס',bkT:'גיבוי',bkTxtL:'הכוכבים נשמרים בטלפון הזה. מדי פעם מעתיקים את הגיבוי ומדביקים אותו בפתקים. כדי לשחזר, מדביקים כאן ולוחצים שחזור.',bkMake:'להעתיק גיבוי',bkLoad:'שחזור',bad:'קוד לא תקין',pinShort:'4 ספרות',locale:'he-IL',bravo:'כל הכבוד!'}
+earned:n=>`${n} כוכבים מההתחלה`,rsT:'לאפס הכול',rsTxt:'מוחק את כל הכוכבים, הפרסים, התיקונים והקופסה. השם, הקוד והשפה נשארים.',rsBtn:'לאפס הכול',rsQ:'לאפס הכול?',rsQ2:'הצנצנת חוזרת ל-0 כוכבים. אפשר לבטל מיד אחרי.',rsDone:'הכול אופס',bkT:'גיבוי',bkTxtL:'הכוכבים נשמרים בטלפון הזה. מדי פעם מעתיקים את הגיבוי ומדביקים אותו בפתקים. כדי לשחזר, מדביקים כאן ולוחצים שחזור.',bkMake:'להעתיק גיבוי',bkLoad:'שחזור',bad:'קוד לא תקין',confirmBuy:x=>`אבא מאשר: ${x}`,pinShort:'4 ספרות',locale:'he-IL',bravo:'כל הכבוד!'}
 };
 
 const $=i=>document.getElementById(i);
@@ -400,8 +381,7 @@ function render(){
  $('lock').classList.toggle('on',dad);
  $('kname').textContent=S.cfg.name||t.name0;
  if(loaded)$('status').hidden=true;
- $('nameHint').hidden=!loaded||!!S.cfg.name||dad;
-
+ 
  const {earned,bal}=totals();
  $('bal').textContent=bal;
  let lv=LVL[0];for(const l of LVL)if(earned>=l[0])lv=l;
@@ -412,6 +392,7 @@ function render(){
  const ns=bal?Math.max(1,Math.round(Math.min(1,bal/goal.c)*SPOTS.length)):0;
  $('stars').innerHTML=SPOTS.slice(0,ns).map(([x,y],i)=>`<path d="${starPath(x,y,9)}" fill="${i%3?'#ffc93c':'#ffe08a'}" stroke="#e9a91b" stroke-width="1.5"/>`).join('');
 
+ if(!dad&&tab==='rules')tab='today';$('tabSet').hidden=!dad;
  for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-selected',b.dataset.tab===tab);
  for(const id of ['today','shop','rules'])$(id).hidden=id!==tab;
 
@@ -435,12 +416,11 @@ function render(){
  /* shop */
  $('rewards').innerHTML=REW.map(r=>{const can=bal>=r.c,g=S.cfg.goal===r.id;return `<div class="rw${g?' goal':''}"><span class="e">${r.e}</span><span class="n">${esc(nm(r))}${g?` · ${esc(t.isGoal)}`:''}</span><span class="c">${r.c} ⭐</span><div class="mb"><i style="width:${Math.min(100,bal/r.c*100)}%"></i></div><div class="row">`+
   (dad?`<button type="button" class="btn" data-buy="${r.id}"${can?'':' disabled style="opacity:.45"'}>${esc(t.exch)}</button><button type="button" class="btn alt" data-goal="${r.id}">${g?'★':'☆'} ${esc(t.goalBtn)}</button>`
-   :`<span>${can?'✅ '+esc(t.ask):esc(t.missing(r.c-bal))}</span>`)+`</div></div>`}).join('');
+   :(can?`<button type="button" class="btn" data-ask="${r.id}">🎁 ${esc(t.ask)}</button>`:`<span>${esc(t.missing(r.c-bal))}</span>`))+`</div></div>`}).join('');
  const sp=Object.values(S.spends).sort((a,b)=>b.at-a.at).slice(0,10);
  $('histL').innerHTML=sp.length?sp.map(s=>{const r=REW.find(x=>x.id===s.r);return `<li><span>${r?r.e:'🎁'}</span><span>${esc(r?nm(r):(s.fr||''))}</span><span>−${Number(s.c)||0} ⭐ · ${esc(new Intl.DateTimeFormat(t.locale,{day:'numeric',month:'short'}).format(new Date(s.at)))}</span></li>`}).join(''):`<li>${esc(t.none)}</li>`;
 
  /* rules */
- $('kidRules').innerHTML=KR[lang()].map((r,i)=>`<li><b>${['✅','🎉','🧺','🛍️','🫙'][i]}</b><span>${esc(r)}</span></li>`).join('');
  $('settings').hidden=!dad;
  const ad=Object.values(S.adj).sort((a,b)=>b.at-a.at).slice(0,5);
  $('adjL').innerHTML=ad.map(a=>`<li>${(a.d>0?'+':'')+esc(a.d)} ⭐ · ${esc(a.why||'')}</li>`).join('');
@@ -454,6 +434,12 @@ function toast(msg,btn,fn){
 }
 
 /* actions */
+let pendingBuy=null;
+function buy(rid){const r=REW.find(x=>x.id===rid);if(!r)return;
+ if(totals().bal<r.c){toast(L().poor);return}
+ const id='s'+Date.now();
+ if(put('spends/'+id,{id,r:r.id,c:r.c,at:Date.now(),fr:r.fr}))toast('🎉 '+L().bought(nm(r))+' −'+r.c+' ⭐',L().undo,()=>put('spends/'+id,null));}
+function openPin(){$('pinIn').value='';$('err').textContent='';$('pinT2').textContent=pendingBuy?L().confirmBuy(nm(REW.find(x=>x.id===pendingBuy))):'';$('pinOv').hidden=false;$('pinIn').focus()}
 function toggle(id,el){
  const x=TASKS.find(t=>t.id===id);if(!x)return;
  if(x.dad&&!dad){toast('🔒 '+L().check);return}
@@ -470,12 +456,8 @@ function toggle(id,el){
 document.addEventListener('click',e=>{
  const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;render();window.scrollTo(0,0);return}
  const ts=e.target.closest('[data-task]');if(ts){toggle(ts.dataset.task,ts);return}
- const by=e.target.closest('[data-buy]');if(by&&dad){
-  const r=REW.find(x=>x.id===by.dataset.buy);if(!r)return;
-  if(totals().bal<r.c){toast(L().poor);return}
-  const id='s'+Date.now();
-  if(put('spends/'+id,{id,r:r.id,c:r.c,at:Date.now(),fr:r.fr}))toast('🎁 '+L().bought(nm(r)),L().undo,()=>put('spends/'+id,null));
-  return}
+ const by=e.target.closest('[data-buy]');if(by&&dad){buy(by.dataset.buy);return}
+ const ak=e.target.closest('[data-ask]');if(ak){pendingBuy=ak.dataset.ask;openPin();return}
  const gl=e.target.closest('[data-goal]');if(gl&&dad){const g=gl.dataset.goal;put('state/config',{...S.cfg,goal:S.cfg.goal===g?null:g});return}
 });
 $('lang').onclick=()=>{const l=lang()==='he'?'fr':'he';if(mode==='load'){S.cfg={...S.cfg,lang:l};render()}else put('state/config',{...S.cfg,lang:l})};
@@ -483,10 +465,10 @@ $('prev').onclick=()=>{const d=fromKey(viewKey);d.setDate(d.getDate()-1);viewKey
 $('next').onclick=()=>{const d=fromKey(viewKey);d.setDate(d.getDate()+1);if(key(d)<=key(new Date()))viewKey=key(d);render()};
 $('bacAdd').onclick=()=>put('state/bac',{count:S.bac+1});
 $('bacOut').onclick=()=>{if(S.bac)put('state/bac',{count:S.bac-1})};
-$('lock').onclick=()=>{if(dad){dad=false;viewKey=key(new Date());render();return}$('pinIn').value='';$('err').textContent='';$('pinOv').hidden=false;$('pinIn').focus()};
-$('pinX').onclick=()=>{$('pinOv').hidden=true};
+$('lock').onclick=()=>{if(dad){dad=false;viewKey=key(new Date());render();return}pendingBuy=null;openPin()};
+$('pinX').onclick=()=>{$('pinOv').hidden=true;pendingBuy=null};
 $('pinF').addEventListener('submit',e=>{e.preventDefault();
- if($('pinIn').value===(S.cfg.pin||'2019')){dad=true;$('pinOv').hidden=true;$('nameIn').value=S.cfg.name||'';render();toast('🔓 '+L().parentOn)}
+ if($('pinIn').value===(S.cfg.pin||'2019')){$('pinOv').hidden=true;if(pendingBuy){const b=pendingBuy;pendingBuy=null;buy(b);return}dad=true;$('nameIn').value=S.cfg.name||'';render();toast('🔓 '+L().parentOn)}
  else{$('err').textContent=L().pinBad;$('pinIn').value=''}});
 $('exit').onclick=()=>{dad=false;viewKey=key(new Date());tab='today';render()};
 $('nameSave').onclick=()=>{const v=$('nameIn').value.trim();if(put('state/config',{...S.cfg,name:v}))toast(L().saved)};
