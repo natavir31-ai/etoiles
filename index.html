@@ -332,7 +332,8 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px
 <div id="gate" style="position:fixed;inset:0;z-index:50;background:#ff6b4a;color:#fff;display:grid;place-items:center;padding:24px">
  <form id="gateF" style="display:grid;gap:16px;justify-items:center;width:min(320px,100%)">
   <div style="font-size:64px;line-height:1">⭐</div>
-  <h1 style="font-size:30px;text-align:center">⭐ Stars · Étoiles · כוכבים</h1>
+  <h1 style="font-size:30px;text-align:center">Missions et étoiles</h1>
+  <p id="gateHelp" style="margin:0;text-align:center;font-size:18px;line-height:1.4"></p>
   <input id="gateIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Code" style="width:100%;font-size:32px;text-align:center;letter-spacing:.5em;min-height:60px;border-radius:16px;border:0;color:#2b1d1a;background:#fff">
   <p id="gateErr" style="margin:0;min-height:1.5em;font-weight:700"></p>
   <button type="submit" class="btn" style="width:100%;background:#fff;color:#c33a1c;font-size:20px">OK</button>
@@ -343,12 +344,19 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px
 const ok=(()=>{try{return localStorage.getItem('etoiles-entree')==='1'}catch(e){return false}})();
 const g=document.getElementById('gate');
 if(ok)g.remove();else{
+ // Gate texts: in the saved language if any, otherwise in all three languages
+ const GT={he:['משימות וכוכבים','הקלידו את קוד הכניסה (4 ספרות)','קוד שגוי, נסו שוב'],fr:['Missions et étoiles',"Entre le code d'accès (4 chiffres)",'Mauvais code, réessaie'],en:['Missions and stars','Enter the access code (4 digits)','Wrong code, try again']};
+ let gl=null;try{const s=JSON.parse(localStorage.getItem('etoiles-v2')||'null');if(s&&GT[s.lang])gl=s.lang}catch(e){}
+ const gls=gl?[gl]:['he','fr','en'],gtxt=i=>gls.map(l=>`<span dir="${l==='he'?'rtl':'ltr'}" style="display:block">${GT[l][i]}</span>`).join('');
+ g.querySelector('h1').innerHTML=gtxt(0);
+ document.getElementById('gateHelp').innerHTML=gtxt(1);
+ document.documentElement.dir=gl==='he'||!gl?'rtl':'ltr';
  const H='4b9a7f50c0bb198c6f5414c5a8459f5d216d34ab521ea94c060ea35cac66f900';
  const sha=async s=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
  document.getElementById('gateF').addEventListener('submit',async e=>{e.preventDefault();const i=document.getElementById('gateIn');
   let good=false;try{good=(await sha(i.value.trim()))===H}catch(err){good=false}
   if(good){try{localStorage.setItem('etoiles-entree','1')}catch(err){}g.remove();window.scrollTo(0,0)}
-  else{document.getElementById('gateErr').textContent='✕';i.value=''}});
+  else{document.getElementById('gateErr').innerHTML=gtxt(2);i.value=''}});
  // Auto-submit as soon as the 4th digit is typed
  document.getElementById('gateIn').addEventListener('input',e=>{if(e.target.value.length>=4)document.getElementById('gateF').requestSubmit()});
 }
