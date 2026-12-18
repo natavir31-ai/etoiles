@@ -219,6 +219,7 @@ main{padding-top:18px;padding-bottom:max(60px,calc(env(safe-area-inset-bottom,0p
 .ob h2{font-size:32px;text-align:center;margin:8px 0 4px}
 .ob input,.ob select{font:inherit;font-size:20px;min-height:54px;border-radius:14px;border:0;padding:0 14px;background:#fff;color:#2b1d1a;width:100%}
 .ob .row{display:grid;grid-template-columns:1fr 110px;gap:10px}
+.ob .row.gn{grid-template-columns:1fr 1fr}
 .ob .big{background:#fff;color:#c33a1c;border-radius:18px;font-weight:700;font-size:22px;min-height:64px;width:100%}
 .ob .ghost{background:rgba(255,255,255,.22);color:#fff;border-radius:18px;font-weight:700;font-size:18px;min-height:52px;width:100%}
 .ob p{margin:0;text-align:center}
@@ -237,6 +238,7 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px
   <div class="f"><label for="langSel" style="font-weight:700">🌐</label><select id="langSel"><option value="he">עברית</option><option value="fr">Français</option><option value="en">English</option></select></div>
   <h4 data-t="profT">Profil de l'enfant</h4>
   <div class="f"><button class="emo" id="avBtn" type="button" data-emo="avBtn">🙂</button><input id="nameIn" maxlength="30" autocomplete="off" data-tp="nameP"><input id="kidCode" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" data-tp="kidCodeP" style="flex:0 1 130px"><button class="btn" id="nameSave" type="button" data-t="save">Enregistrer</button></div>
+  <div class="f" style="margin-top:8px"><label for="gnSel" data-t="gnL" style="font-weight:700">Fille ou garçon</label><select id="gnSel"><option value="" disabled data-t="gnQ">Fille ou garçon ?</option><option value="f" data-t="gnF">Fille</option><option value="m" data-t="gnM">Garçon</option></select></div>
   <div class="f" style="margin-top:8px"><label for="birth" data-t="birthLbl" style="font-weight:700">Naissance</label><input id="birth" type="month" style="flex:1 1 150px"><b id="ageNow"></b></div>
   <div class="f" style="margin-top:8px"><label for="ageSel" data-t="ageLbl" style="font-weight:700">Tranche d'âge</label><select id="ageSel"></select></div>
   <p style="margin:6px 0 0;color:var(--muted);font-size:15px" data-t="kidCodeHelp">Code de l'enfant : 4 chiffres. Vide = pas de code.</p>
@@ -393,7 +395,7 @@ if(ok)g.remove();else{
 {
 const DEF_T=[
  {id:'m1',g:'m',e:'🛏️',p:1,fr:'Faire mon lit',he:'לסדר את המיטה'},
- {id:'m2',g:'m',e:'👗',p:1,fr:"M'habiller toute seule",he:'להתלבש לבד'},
+ {id:'m2',g:'m',e:'👗',p:1,fr:"M'habiller sans aide",he:'להתלבש לבד'},
  {id:'m3',g:'m',e:'🪥',p:1,fr:'Me brosser les dents',he:'לצחצח שיניים'},
  {id:'a1',g:'a',e:'👟',p:1,fr:'Ranger mes chaussures',he:'לשים את הנעליים במקום'},
  {id:'a2',g:'a',e:'🎒',p:1,fr:'Vider mon cartable et ma boîte à goûter',he:'לרוקן את התיק ואת קופסת האוכל'},
@@ -419,7 +421,7 @@ const DEF_R=[
  {id:'r7',e:'🍿',c:70,fr:'Soirée film et popcorn',he:'ערב סרט עם פופקורן'},
  {id:'r6',e:'🎂',c:80,fr:'Faire un gâteau avec papa',he:'לאפות עוגה עם אבא'},
  {id:'r8',e:'🍦',c:100,fr:'Sortie glace ou parc',he:'גלידה או יציאה לפארק'},
- {id:'r9',e:'👭',c:120,fr:'Inviter une copine',he:'להזמין חברה'},
+ {id:'r9',e:'🧑‍🤝‍🧑',c:120,fr:'Inviter un copain ou une copine',he:'להזמין חבר או חברה'},
  {id:'r10',e:'🎁',c:200,fr:'Un petit cadeau',he:'מתנה קטנה'},
  {id:'r11',e:'🎡',c:400,fr:'Une grande sortie de mon choix',he:'יציאה גדולה לבחירתי'}
 ];
@@ -449,14 +451,15 @@ const R_TEEN=[['📺',60,"30 minutes d'écran en plus",'עוד 30 דקות מס�
 const rewsFrom=(a,m)=>a.map((x,i)=>({id:'r'+(i+1),e:x[0],c:Math.max(5,Math.round(x[1]*m/5)*5),fr:x[2],he:x[3]}));
 const preset=age=>{
  if(age==='3-5')return{tasks:withIds(P_T['3-5'],'t'),rews:rewsFrom(R_YOUNG,1)};
- if(age==='9-12')return{tasks:withIds(P_T['9-12'],'t'),rews:DEF_R.map(r=>Object.assign({},r,{c:Math.round(r.c*1.5/5)*5,fr:r.id==='r9'?'Inviter un ami ou une copine':r.fr,he:r.id==='r9'?'להזמין חבר או חברה':r.he}))};
+ if(age==='9-12')return{tasks:withIds(P_T['9-12'],'t'),rews:DEF_R.map(r=>Object.assign({},r,{c:Math.round(r.c*1.5/5)*5,fr:r.id==='r9'?'Inviter un copain ou une copine':r.fr,he:r.id==='r9'?'להזמין חבר או חברה':r.he}))};
  if(age==='13-15')return{tasks:withIds(P_T['13-15'],'t'),rews:rewsFrom(R_TEEN,1)};
  if(age==='16-18')return{tasks:withIds(P_T['16-18'],'t'),rews:rewsFrom(R_TEEN,1.25)};
  return{tasks:null,rews:null};
 };
-const EN={"Faire mon lit": "Make my bed", "M'habiller toute seule": "Get dressed by myself", "Me brosser les dents": "Brush my teeth", "Ranger mes chaussures": "Put my shoes away", "Vider mon cartable et ma boîte à goûter": "Empty my school bag and lunchbox", "Faire mes devoirs": "Do my homework", "Débarrasser mon assiette": "Clear my plate", "5 minutes de rangement dans ma chambre": "5 minutes tidying my room", "Préparer cartable et habits pour demain": "Get my bag and clothes ready for tomorrow", "Douche et dents": "Shower and teeth", "Après la douche : habits au sale et serviette remise à sa place": "After the shower: dirty clothes in the hamper, towel back in place", "Rien ne traîne dans la maison": "Nothing left lying around the house", "Plier le linge avec papa": "Fold laundry with a parent", "Trier les chaussettes par paires": "Match up the socks", "Aider à cuisiner": "Help cook", "Ranger les courses": "Put the groceries away", "Arroser les plantes": "Water the plants", "Préparer ma boîte à goûter pour l'école": "Pack my lunchbox for school", "Aider sans qu'on me le demande": "Help without being asked", "15 minutes d'écran en plus": "15 extra minutes of screen time", "Me coucher 15 minutes plus tard": "Go to bed 15 minutes later", "Choisir le dîner": "Choose dinner", "Soirée film et popcorn": "Movie night with popcorn", "Faire un gâteau avec papa": "Bake a cake with a parent", "Sortie glace ou parc": "Ice cream or park outing", "Inviter une copine": "Invite a friend", "Un petit cadeau": "A small gift", "Une grande sortie de mon choix": "A big outing of my choice", "Aider à faire mon lit": "Help make my bed", "M'habiller (avec un peu d'aide)": "Get dressed (with a little help)", "Ranger mes jouets": "Put my toys away", "Me laver les mains avant de manger": "Wash my hands before eating", "Apporter mon assiette à la cuisine": "Bring my plate to the kitchen", "Mettre mes habits sales dans le panier": "Put my dirty clothes in the hamper", "Arroser les plantes avec papa": "Water the plants with a parent", "Trier les chaussettes": "Sort the socks", "Toilette du matin (dents, visage)": "Morning routine (teeth, face)", "M'habiller et être prêt à l'heure": "Get dressed and be ready on time", "Lire 15 minutes": "Read for 15 minutes", "Mettre mon assiette au lave-vaisselle": "Put my plate in the dishwasher", "10 minutes de rangement dans ma chambre": "10 minutes tidying my room", "Douche, habits au sale, serviette à sa place": "Shower, dirty clothes in the hamper, towel back in place", "Sortir les poubelles": "Take out the trash", "Vider le lave-vaisselle": "Empty the dishwasher", "Plier et ranger mon linge": "Fold and put away my laundry", "Être prêt à l'heure le matin": "Be ready on time in the morning", "Ranger mes affaires en rentrant": "Put my things away when I get home", "Réviser ou lire 20 minutes": "Study or read for 20 minutes", "Mettre mes affaires au lave-vaisselle": "Put my dishes in the dishwasher", "Ma chambre est rangée": "My room is tidy", "Linge sale au panier": "Dirty laundry in the hamper", "Préparer mes affaires pour demain": "Get my things ready for tomorrow", "Passer l’aspirateur": "Vacuum", "Faire une machine à laver": "Run a load of laundry", "Préparer un repas": "Prepare a meal", "Devoirs et révisions": "Homework and studying", "Ma vaisselle est faite": "My dishes are done", "Faire ma lessive": "Do my own laundry", "Ménage (aspirateur, salle de bain)": "Cleaning (vacuum, bathroom)", "Faire les courses": "Do the grocery shopping", "Cuisiner un repas pour la famille": "Cook a meal for the family", "Choisir le goûter": "Choose the snack", "Une histoire en plus": "An extra story", "Aller au parc": "Go to the park", "Soirée film": "Movie night", "Un petit jouet": "A small toy", "30 minutes d'écran en plus": "30 extra minutes of screen time", "Me coucher 1 heure plus tard": "Go to bed 1 hour later", "Choisir le dîner ou commander": "Choose dinner or order in", "Sortie cinéma": "Trip to the cinema", "Inviter des amis": "Invite friends", "Une sortie shopping": "A shopping trip", "Un cadeau de mon choix": "A gift of my choice", "Une grande sortie": "A big outing", "Inviter un ami ou une copine": "Invite a friend"};
+const EN={"M'habiller sans aide": "Get dressed by myself", "Inviter un copain ou une copine": "Invite a friend", "Faire mon lit": "Make my bed", "M'habiller toute seule": "Get dressed by myself", "Me brosser les dents": "Brush my teeth", "Ranger mes chaussures": "Put my shoes away", "Vider mon cartable et ma boîte à goûter": "Empty my school bag and lunchbox", "Faire mes devoirs": "Do my homework", "Débarrasser mon assiette": "Clear my plate", "5 minutes de rangement dans ma chambre": "5 minutes tidying my room", "Préparer cartable et habits pour demain": "Get my bag and clothes ready for tomorrow", "Douche et dents": "Shower and teeth", "Après la douche : habits au sale et serviette remise à sa place": "After the shower: dirty clothes in the hamper, towel back in place", "Rien ne traîne dans la maison": "Nothing left lying around the house", "Plier le linge avec papa": "Fold laundry with a parent", "Trier les chaussettes par paires": "Match up the socks", "Aider à cuisiner": "Help cook", "Ranger les courses": "Put the groceries away", "Arroser les plantes": "Water the plants", "Préparer ma boîte à goûter pour l'école": "Pack my lunchbox for school", "Aider sans qu'on me le demande": "Help without being asked", "15 minutes d'écran en plus": "15 extra minutes of screen time", "Me coucher 15 minutes plus tard": "Go to bed 15 minutes later", "Choisir le dîner": "Choose dinner", "Soirée film et popcorn": "Movie night with popcorn", "Faire un gâteau avec papa": "Bake a cake with a parent", "Sortie glace ou parc": "Ice cream or park outing", "Inviter une copine": "Invite a friend", "Un petit cadeau": "A small gift", "Une grande sortie de mon choix": "A big outing of my choice", "Aider à faire mon lit": "Help make my bed", "M'habiller (avec un peu d'aide)": "Get dressed (with a little help)", "Ranger mes jouets": "Put my toys away", "Me laver les mains avant de manger": "Wash my hands before eating", "Apporter mon assiette à la cuisine": "Bring my plate to the kitchen", "Mettre mes habits sales dans le panier": "Put my dirty clothes in the hamper", "Arroser les plantes avec papa": "Water the plants with a parent", "Trier les chaussettes": "Sort the socks", "Toilette du matin (dents, visage)": "Morning routine (teeth, face)", "M'habiller et être prêt à l'heure": "Get dressed and be ready on time", "Lire 15 minutes": "Read for 15 minutes", "Mettre mon assiette au lave-vaisselle": "Put my plate in the dishwasher", "10 minutes de rangement dans ma chambre": "10 minutes tidying my room", "Douche, habits au sale, serviette à sa place": "Shower, dirty clothes in the hamper, towel back in place", "Sortir les poubelles": "Take out the trash", "Vider le lave-vaisselle": "Empty the dishwasher", "Plier et ranger mon linge": "Fold and put away my laundry", "Être prêt à l'heure le matin": "Be ready on time in the morning", "Ranger mes affaires en rentrant": "Put my things away when I get home", "Réviser ou lire 20 minutes": "Study or read for 20 minutes", "Mettre mes affaires au lave-vaisselle": "Put my dishes in the dishwasher", "Ma chambre est rangée": "My room is tidy", "Linge sale au panier": "Dirty laundry in the hamper", "Préparer mes affaires pour demain": "Get my things ready for tomorrow", "Passer l’aspirateur": "Vacuum", "Faire une machine à laver": "Run a load of laundry", "Préparer un repas": "Prepare a meal", "Devoirs et révisions": "Homework and studying", "Ma vaisselle est faite": "My dishes are done", "Faire ma lessive": "Do my own laundry", "Ménage (aspirateur, salle de bain)": "Cleaning (vacuum, bathroom)", "Faire les courses": "Do the grocery shopping", "Cuisiner un repas pour la famille": "Cook a meal for the family", "Choisir le goûter": "Choose the snack", "Une histoire en plus": "An extra story", "Aller au parc": "Go to the park", "Soirée film": "Movie night", "Un petit jouet": "A small toy", "30 minutes d'écran en plus": "30 extra minutes of screen time", "Me coucher 1 heure plus tard": "Go to bed 1 hour later", "Choisir le dîner ou commander": "Choose dinner or order in", "Sortie cinéma": "Trip to the cinema", "Inviter des amis": "Invite friends", "Une sortie shopping": "A shopping trip", "Un cadeau de mon choix": "A gift of my choice", "Une grande sortie": "A big outing", "Inviter un ami ou une copine": "Invite a friend"};
 const LVL_EN=['Little helper','Super helper','Champion','Superhero','Legend of the house'];
-const LVL=[[0,'Petite aide','עוזרת קטנה'],[50,'Super aide','עוזרת על'],[150,'Championne','אלופה'],[300,'Super-héroïne','גיבורת על'],[600,'Légende de la maison','האגדה של הבית']];
+// Levels: [threshold, fr (girl), he (girl), he (boy), fr (boy, when different)]
+const LVL=[[0,'Petite aide','עוזרת קטנה','עוזר קטן'],[50,'Super aide','עוזרת על','עוזר על'],[150,'Championne','אלופה','אלוף','Champion'],[300,'Super-héroïne','גיבורת על','גיבור על','Super-héros'],[600,'Légende de la maison','האגדה של הבית','האגדה של הבית']];
 const GR={m:['gm','☀️'],a:['ga','🎒'],s:['gs','🌙'],b:['gb','⭐']};
 const KR={fr:['Je coche une mission seulement quand elle est vraiment finie.','Toutes mes missions de la journée = 2 étoiles bonus.',"Un objet qui traîne va dans le bac des oublis. Pour le récupérer, je fais une mini-mission.",'Je choisis ma récompense dans la boutique avec papa.',"Mes étoiles ne s'envolent jamais : je peux économiser pour un gros cadeau."],
 he:['אני מסמנת משימה רק כשהיא באמת גמורה.','כל המשימות של היום = עוד 2 כוכבים בונוס.','חפץ שזרוק הולך לקופסת השכחה. כדי לקבל אותו בחזרה, אני עושה משימה קטנה.','אני בוחרת פרס בחנות יחד עם אבא.','הכוכבים שלי לא נעלמים: אפשר לחסוך לפרס גדול.']};
@@ -506,6 +509,13 @@ sumS:n=>`🏠 House chores (${n})`,sCoefL:'House chore bonus',sCheckL:'A parent 
 sHelp:"These chores belong to the whole family. The first child who taps “I'll do it” takes it. Stars are multiplied by the bonus, plus 1 initiative star if the child takes it without being assigned.",shKid:'Sees house chores',sDoneT:'Well done, thanks for helping the house!',
 secL:'🤫 Secret missions per day',secHelp:'Each day, missions the child already knows well are hidden: they must remember them alone. Done = stars ×2. Forgotten = nothing lost.',secT:'Secret missions',secSub:'remember it yourself!',secCard:i=>`Secret mission #${i}`,secCardP:'Do you know what it is? Do it, then reveal it.',secRev:'Reveal',secQ:'Your secret mission was:',secDid:p=>`Yes, I did it! +${p} ⭐`,secNot:'Not yet',secWin:'Well done, you remembered! Stars ×2',secMiss:'No worries, it is now in your list.',secTag:'🤫 secret',secOk:'×2 memory',
 secStat:(ok,n)=>`Last 14 days: ${ok} / ${n} secret missions done`,secNone:'No secret missions in the last 14 days yet.',secUp:' · Over 80%: you could move to 2 per day.',secDown:' · Many forgotten: you could go back to 1 per day.'});
+// Gender of a child ("f" or "m"); children saved before this setting keep the original feminine texts
+const gnd=c=>c&&c.gn==='m'?'m':'f';
+Object.assign(T.fr,{gnL:'Fille ou garçon',gnF:'Fille',gnM:'Garçon',gnQ:'Fille ou garçon ?',obNeedGn:'Choisis fille ou garçon',secWin:"Bravo, tu n'as pas oublié ! Étoiles ×2",name0g:g=>g==='m'?'mon champion':'ma championne'});
+Object.assign(T.he,{gnL:'בת או בן',gnF:'בת',gnM:'בן',gnQ:'בת או בן?',obNeedGn:'בחרו בת או בן',name0g:g=>g==='m'?'האלוף שלי':'האלופה שלי',kidDelP:'כל הכוכבים יימחקו.',
+ ageYears:(n,g)=>g==='m'?`בן ${n}`:g==='f'?`בת ${n}`:`בן/בת ${n}`,ageNew:(nm,a,g)=>`${nm} ${g==='m'?'עבר':g==='f'?'עברה':'עבר/ה'} לטווח גילאים חדש (${a}). לעדכן את המשימות והפרסים?`,
+ sOk:(n,g)=>g==='m'?`✓ ${n} עשה את זה`:g==='f'?`✓ ${n} עשתה את זה`:`✓ ${n} עשה/תה את זה`});
+Object.assign(T.en,{gnL:'Girl or boy',gnF:'Girl',gnM:'Boy',gnQ:'Girl or boy?',obNeedGn:'Choose girl or boy',name0g:()=>'my champion'});
 // Strings for in-app reminders
 Object.assign(T.fr,{remT:'⏰ Rappels',remOnL:"Afficher les rappels dans l'appli",remHelp:"Chaque mission du matin, d'après l'école et du soir reçoit l'heure de son moment. Touche ⏰ dans la liste des missions pour une heure ou des jours précis. Les rappels s'affichent quand l'appli est ouverte (pas de notification quand elle est fermée).",
 remNow:"⏰ C'est l'heure :",remNext:at=>`⏰ Prochain rappel à ${at} :`,remDlg:x=>`⏰ ${x}`,remGrp:'Heure du moment',remOff:'Pas de rappel',remInfoGrp:at=>at?`Heure du moment : ${at}`:'Pas d\'heure pour ce moment.',remIsOff:'Rappel désactivé pour cette mission.',
@@ -570,7 +580,7 @@ function sharedHtml(t){
    else if(mine&&act)acts=`<button type="button" class="btn" data-sd="${esc(x.id)}">${esc(t.sDone)}</button><button type="button" class="btn alt" data-sr="${esc(x.id)}">${esc(t.sRel)}</button>`}
   else if(st.st==='d'){small=t.sWait(who);pts=`+${Number(st.p)||e} ⭐`;
    if(dad)acts=`<button type="button" class="btn" data-sok="${esc(x.id)}">${esc(t.sVal)}</button><button type="button" class="btn alt" data-sno="${esc(x.id)}">${esc(t.sNo)}</button>`}
-  else{on=true;small=t.sOk(who);pts=`+${Number(st.p)||e} ⭐`;if(dad)acts=`<button type="button" class="btn alt" data-sno="${esc(x.id)}">${esc(t.sNo)}</button>`}
+  else{on=true;small=t.sOk(who,st.k&&G.kids[st.k]?gnd(G.kids[st.k].cfg):'');pts=`+${Number(st.p)||e} ⭐`;if(dad)acts=`<button type="button" class="btn alt" data-sno="${esc(x.id)}">${esc(t.sNo)}</button>`}
   return `<div class="task sh" data-shr="${esc(x.id)}" aria-pressed="${on}"><span class="e">${x.e}</span><span class="l">${esc(nm(x))}<small>${esc(small)}</small></span><span class="p">${pts}</span>${acts?`<div class="acts">${acts}</div>`:''}</div>`}).join('')+`</div></div>`;
 }
 function sharedAct(e){
@@ -636,10 +646,14 @@ function lsLoad(){
   const k=Object.assign(blank(),old||{});if(k.cfg.pin&&!G.pin)G.pin=k.cfg.pin;if(k.cfg.lang)G.lang=k.cfg.lang;delete k.cfg.pin;delete k.cfg.lang;
   G.kids={k1:k};G.order=['k1'];G.cur='k1'}
  if(!G.kids[G.cur])G.cur=G.order[0];
- S=Object.assign(blank(),G.kids[G.cur]);}
+ fixTexts();S=Object.assign(blank(),G.kids[G.cur]);}
+// Rename old gendered default texts in lists already saved per child
+function fixTexts(){for(const k of Object.values(G.kids||{})){const c=k&&k.cfg;if(!c)continue;
+ if(Array.isArray(c.tasks))c.tasks=c.tasks.map(x=>x.fr==="M'habiller toute seule"?{...x,fr:"M'habiller sans aide"}:x);
+ if(Array.isArray(c.rews))c.rews=c.rews.map(x=>/^Inviter (une copine|un ami ou une copine)$/.test(x.fr||'')?{...x,fr:'Inviter un copain ou une copine',he:x.he==='להזמין חברה'?'להזמין חבר או חברה':x.he,e:x.e==='👭'?'🧑‍🤝‍🧑':x.e}:x)}}
 function lsSave(){G.kids[G.cur]=S;try{localStorage.setItem(LS2,JSON.stringify(G))}catch(e){}}
 function useKid(id){if(!G.kids[id])return;G.kids[G.cur]=S;G.cur=id;S=Object.assign(blank(),G.kids[id]);lsSave();viewKey=key(new Date());render();if(typeof remTick==='function')remTick(true);window.scrollTo(0,0)}
-const kname=id=>(G.kids[id]&&G.kids[id].cfg.name)||L().name0;
+const kname=id=>(G.kids[id]&&G.kids[id].cfg.name)||L().name0g(gnd(G.kids[id]&&G.kids[id].cfg));
 const kav=id=>(G.kids[id]&&G.kids[id].cfg.av)||'🙂';
 const queue={};
 function local(path,data){
@@ -677,9 +691,9 @@ function render(){
  document.documentElement.lang=lang();document.documentElement.dir=he?'rtl':'ltr';
  for(const el of document.querySelectorAll('[data-t]')){const v=t[el.dataset.t];if(typeof v==='string')el.textContent=v}
  $('lang').textContent=lang()==='he'?'Français':lang()==='fr'?'English':'עברית';
- {const ps=document.querySelector('#lock [data-t=parent]');if(ps)ps.textContent=G.parentName||t.parent;$('whoName').textContent=dad?(G.parentName||t.parent):(S.cfg.name||t.name0);$('langSel').value=lang()}
+ {const ps=document.querySelector('#lock [data-t=parent]');if(ps)ps.textContent=G.parentName||t.parent;$('whoName').textContent=dad?(G.parentName||t.parent):(S.cfg.name||t.name0g(gnd(S.cfg)));$('langSel').value=lang()}
  $('lock').classList.toggle('on',dad);
- $('kname').textContent=S.cfg.name||t.name0;$('kav').textContent=S.cfg.av||'';
+ $('kname').textContent=S.cfg.name||t.name0g(gnd(S.cfg));$('kav').textContent=S.cfg.av||'';
  $('kbar').hidden=!dad;
  if(dad)$('kbar').innerHTML=G.order.map(id=>`<button type="button" class="${id===G.cur?'on':''}" data-kid="${esc(id)}">${esc(kav(id))} ${esc(kname(id))}</button>`).join('')+`<button type="button" id="kidAdd">${esc(t.addKid)}</button>`;
  if(loaded)$('status').hidden=true;
@@ -687,7 +701,7 @@ function render(){
  const {earned,bal}=totals();
  $('bal').textContent=bal;
  let lv=LVL[0];for(const l of LVL)if(earned>=l[0])lv=l;
- $('lvl').textContent=(he?lv[2]:lang()==='en'?LVL_EN[LVL.indexOf(lv)]:lv[1]);$('lvl').title=t.earned(earned);
+ {const m=gnd(S.cfg)==='m';$('lvl').textContent=(he?(m?lv[3]:lv[2]):lang()==='en'?LVL_EN[LVL.indexOf(lv)]:(m&&lv[4]||lv[1]))}$('lvl').title=t.earned(earned);
  const goal=REW.find(r=>r.id===S.cfg.goal)||REW.find(r=>r.c>bal)||REW[REW.length-1];
  $('goalTxt').textContent=goal.e+' '+(bal>=goal.c?t.goalOk(nm(goal)):t.goalTo(goal.c-bal,nm(goal)));
  $('goalBar').style.width=Math.min(100,bal/goal.c*100)+'%';
@@ -839,10 +853,11 @@ const ageOf=b=>{if(!/^\d{4}-\d{2}$/.test(b||''))return null;const [y,m]=b.split(
 const bracketOf=a=>a<6?'3-5':a<9?'6-8':a<13?'9-12':a<16?'13-15':'16-18';
 const applyAge=a=>{const o={...S.cfg,age:a},pr=preset(a);delete o.tasks;delete o.rews;if(pr.tasks){o.tasks=pr.tasks;o.rews=pr.rews}put('state/config',o);fillProf();render()};
 function checkAge(){const a=ageOf(S.cfg.birth);if(a===null)return;const br=bracketOf(a),cur=S.cfg.age||'6-8';if(br===cur||S.cfg.ageNote===br)return;
- ask(L().ageNew(S.cfg.name||'',L().ages[br]),L().ageChgP,L().ageY,()=>applyAge(br),L().ageKeep);S.cfg.ageNote=br;lsSave()}
-function fillProf(){$('birth').value=S.cfg.birth||'';{const a=ageOf(S.cfg.birth);$('ageNow').textContent=a===null?'':L().ageYears(a)}$('ageSel').innerHTML=Object.entries(L().ages).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');$('ageSel').value=S.cfg.age||'6-8';$('nameIn').value=S.cfg.name||'';$('kidCode').value=S.cfg.code||'';$('avBtn').textContent=S.cfg.av||'🙂';$('secSel').value=String(Number(S.cfg.secret)||0);$('shKid').checked=shOn(S.cfg);{const c=remCfg();$('remOn').checked=c.on;$('remM').value=c.m||'';$('remA').value=c.a||'';$('remS').value=c.s||''}}
+ ask(L().ageNew(S.cfg.name||'',L().ages[br],S.cfg.gn),L().ageChgP,L().ageY,()=>applyAge(br),L().ageKeep);S.cfg.ageNote=br;lsSave()}
+function fillProf(){$('birth').value=S.cfg.birth||'';{const a=ageOf(S.cfg.birth);$('ageNow').textContent=a===null?'':L().ageYears(a,S.cfg.gn)}$('gnSel').value=S.cfg.gn||'';$('ageSel').innerHTML=Object.entries(L().ages).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');$('ageSel').value=S.cfg.age||'6-8';$('nameIn').value=S.cfg.name||'';$('kidCode').value=S.cfg.code||'';$('avBtn').textContent=S.cfg.av||'🙂';$('secSel').value=String(Number(S.cfg.secret)||0);$('shKid').checked=shOn(S.cfg);{const c=remCfg();$('remOn').checked=c.on;$('remM').value=c.m||'';$('remA').value=c.a||'';$('remS').value=c.s||''}}
 const saveRem=()=>{if(put('state/config',{...S.cfg,rem:{on:$('remOn').checked,m:$('remM').value,a:$('remA').value,s:$('remS').value}}))toast(L().saved)};
 for(const i of ['remOn','remM','remA','remS'])$(i).onchange=saveRem;
+$('gnSel').onchange=()=>{const v=$('gnSel').value;if(v&&put('state/config',{...S.cfg,gn:v})){fillProf();toast(L().saved)}};
 $('secSel').onchange=()=>{if(put('state/config',{...S.cfg,secret:Number($('secSel').value)||0}))toast(L().saved)};
 $('shKid').onchange=()=>{if(put('state/config',{...S.cfg,sh:$('shKid').checked}))toast(L().saved)};
 $('coefSel').onchange=()=>{G.coef=Number($('coefSel').value)||1.5;lsSave();render();toast(L().saved)};
@@ -882,13 +897,14 @@ function startOnb(){onbStep=0;onbKids=[];onbName='';onbCode='';onbDraw();$('onb'
 function onbDraw(){const t=L(),b=$('onbBody');$('onb').className='who ob';
  if(onbStep===0){b.innerHTML=`<h2>⭐</h2><h2>${esc(t.obLangT)}</h2><button class="big" data-ol="he" type="button">עברית</button><button class="big" data-ol="fr" type="button">Français</button><button class="big" data-ol="en" type="button">English</button>`}
  else if(onbStep===1){b.innerHTML=`<h2>${esc(t.obParentT)}</h2><input id="obPn" maxlength="30" autocomplete="off" placeholder="${esc(t.obParentP)}" value="${esc(onbName)}"><p>${esc(t.obCodeL)}</p><input id="obPc" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" value="${esc(onbCode)}" style="text-align:center;letter-spacing:.4em"><p style="font-size:15px;opacity:.9">${esc(t.obCodeHelp)}</p><button class="big" id="obN1" type="button">${esc(t.obNext)}</button>`}
- else{b.innerHTML=`<h2>${esc(t.obKidT)}</h2>`+onbKids.map(k=>`<div class="added">✅ ${esc(k.name)} · ${esc(t.ageYears(k.age))}</div>`).join('')+`<div class="row"><input id="obKn" maxlength="30" autocomplete="off" placeholder="${esc(t.obKidName)}"><select id="obKa" aria-label="${esc(t.obKidAge)}">${Array.from({length:16},(_,i)=>`<option value="${i+3}"${i+3===7?' selected':''}>${i+3}</option>`).join('')}</select></div><button class="ghost" id="obAdd" type="button">${esc(t.obAddKid)}</button><button class="big" id="obGo" type="button">${esc(t.obDone)}</button>`}
+ else{b.innerHTML=`<h2>${esc(t.obKidT)}</h2>`+onbKids.map(k=>`<div class="added">✅ ${esc(k.name)} · ${esc(t.ageYears(k.age,k.gn))}</div>`).join('')+`<div class="row"><input id="obKn" maxlength="30" autocomplete="off" placeholder="${esc(t.obKidName)}"><select id="obKa" aria-label="${esc(t.obKidAge)}">${Array.from({length:16},(_,i)=>`<option value="${i+3}"${i+3===7?' selected':''}>${i+3}</option>`).join('')}</select></div><select id="obKg" aria-label="${esc(t.gnL)}"><option value="" selected disabled>${esc(t.gnQ)}</option><option value="f">${esc(t.gnF)}</option><option value="m">${esc(t.gnM)}</option></select><button class="ghost" id="obAdd" type="button">${esc(t.obAddKid)}</button><button class="big" id="obGo" type="button">${esc(t.obDone)}</button>`}
  window.scrollTo(0,0)}
 function onbAddKid(strict){const n=$('obKn').value.trim();if(!n){if(strict&&!onbKids.length){toast(L().obNeedName);return false}return !!onbKids.length||false}
- onbKids.push({name:n,age:parseInt($('obKa').value,10)});return true}
+ const gn=$('obKg').value;if(!gn){toast(L().obNeedGn);return false}
+ onbKids.push({name:n,age:parseInt($('obKa').value,10),gn});return true}
 function onbFinish(){
  const ids=[];onbKids.forEach((k,i)=>{const id=i===0?(G.order[0]||'k1'):'k'+Date.now()+i,pr=preset(bracketOf(k.age)),b=blank(),d=new Date();
-  b.cfg.name=k.name;b.cfg.age=bracketOf(k.age);
+  b.cfg.name=k.name;b.cfg.gn=k.gn;b.cfg.age=bracketOf(k.age);
   // birth month/year is approximated from the age given today, so the age keeps advancing on its own
   b.cfg.birth=(d.getFullYear()-k.age)+'-'+String(d.getMonth()+1).padStart(2,'0');
   if(pr.tasks){b.cfg.tasks=pr.tasks;b.cfg.rews=pr.rews}
