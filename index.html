@@ -125,6 +125,14 @@ main{padding-top:18px;padding-bottom:max(60px,calc(env(safe-area-inset-bottom,0p
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .btn{background:var(--hot);color:#fff;border-radius:14px;padding:0 16px;font-weight:700}
 .btn.alt{background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+.task.sh{flex-wrap:wrap}
+.task.sh .acts{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.task.sh .acts .btn{min-height:40px;font-size:15px;padding:0 12px}
+.task[aria-pressed=true] .acts .btn.alt{color:var(--ink)}
+.task.sec{border-style:dashed;cursor:default}
+.task .tag{display:inline-block;font-size:13px;font-weight:700;background:var(--sun);color:#3a2600;border-radius:99px;padding:0 8px;margin-inline-start:4px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:700;margin-top:6px}
+.chk input{width:22px;height:22px;flex:none;accent-color:var(--teal)}
 </style>
 <section id="today" role="tabpanel">
  <div class="day">
@@ -222,6 +230,10 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px
   <div class="f" style="margin-top:8px"><label for="birth" data-t="birthLbl" style="font-weight:700">Naissance</label><input id="birth" type="month" style="flex:1 1 150px"><b id="ageNow"></b></div>
   <div class="f" style="margin-top:8px"><label for="ageSel" data-t="ageLbl" style="font-weight:700">Tranche d'âge</label><select id="ageSel"></select></div>
   <p style="margin:6px 0 0;color:var(--muted);font-size:15px" data-t="kidCodeHelp">Code de l'enfant : 4 chiffres. Vide = pas de code.</p>
+  <div class="f" style="margin-top:12px"><label for="secSel" data-t="secL" style="font-weight:700">Missions secrètes par jour</label><select id="secSel"><option value="0">0</option><option value="1">1</option><option value="2">2</option></select></div>
+  <p style="margin:6px 0 0;color:var(--muted);font-size:15px" data-t="secHelp"></p>
+  <p style="margin:6px 0 0;font-size:15px;font-weight:700" id="secStat"></p>
+  <label class="chk"><input type="checkbox" id="shKid"> <span data-t="shKid">Voit les tâches de la maison</span></label>
   <div class="btns"><button class="btn alt" id="kidDel" type="button" data-t="kidDel">Supprimer ce profil</button></div>
   <h4 data-t="adjT">Ajouter ou retirer des étoiles</h4>
   <div class="f"><select id="adjSign" aria-label="+/-"><option value="1">+</option><option value="-1">−</option></select><select id="adjAmt" aria-label="Points"></select><input id="adjWhy" maxlength="60" data-tp="whyP"><button class="btn" id="adjGo" type="button" data-t="add">Valider</button></div>
@@ -235,6 +247,14 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px
   <ul class="mg" id="mgR"></ul>
   <h4 data-t="newR">Nouveau cadeau</h4>
   <div class="f"><button class="emo" id="nrE" type="button" data-emo="nrE">🎁</button><input id="nrN" maxlength="50" data-tp="nameP"><input id="nrC" type="number" min="1" max="9999" value="50" style="flex:0 1 90px"><button class="btn" id="nrAdd" type="button" data-t="addBtn">Ajouter</button></div>
+  </details>
+  <details class="acc"><summary id="sumS">Tâches de la maison</summary>
+  <p style="margin:0 0 8px;color:var(--muted);font-size:15px" data-t="sHelp"></p>
+  <div class="f"><label for="coefSel" data-t="sCoefL" style="font-weight:700">Bonus</label><select id="coefSel"><option value="1">×1</option><option value="1.5">×1,5</option><option value="2">×2</option></select></div>
+  <label class="chk"><input type="checkbox" id="sCheck"> <span data-t="sCheckL">Le parent valide les tâches de la maison</span></label>
+  <ul class="mg" id="mgS"></ul>
+  <h4 data-t="newS">Nouvelle tâche de la maison</h4>
+  <div class="f"><button class="emo" id="nsE" type="button" data-emo="nsE">🏠</button><input id="nsN" maxlength="50" data-tp="nameP"><input id="nsP" type="number" min="1" max="50" value="2" style="flex:0 1 80px"><button class="btn" id="nsAdd" type="button" data-t="addBtn">Ajouter</button></div>
   </details>
   <div class="btns"><button class="btn alt" id="mgDef" type="button" data-t="resetDef">Revenir aux listes de départ</button></div>
   <h4 data-t="rsT">Remettre à zéro</h4>
@@ -436,6 +456,32 @@ pinSum:'🔐 Parent code',pinL:'This code opens parent mode for all children. 4 
 earned:n=>`${n} stars earned so far`,rsT:'Reset to zero',rsTxt:'Erases all stars, rewards and corrections. The name, code and language stay.',rsBtn:'Reset everything',rsQ:'Reset everything?',rsQ2:'The jar goes back to 0 stars. You can undo right after.',rsDone:'Everything reset',bkT:'Backup',bkTxtL:'Stars are kept on this phone. Now and then, copy the backup and paste the text into your notes. To restore, paste it here and tap Restore.',bkMake:'Copy backup',bkLoad:'Restore',bad:'Invalid code',profT:"Child's profile",kidCodeP:'Code (4 digits)',kidCodeHelp:"Child's code: 4 digits. Empty = no code.",kidDel:'Delete this profile',newT:'New mission',newR:'New reward',emoT:'Pick an emoji',emoP:'Other emoji',whoT:'Who are you?',parentBtn:'Parent',kidCodeT:x=>`${x}'s code`,newKid:'New child',addKid:'+ Child',delQ:x=>`Delete “${x}”?`,delP:'You can undo right after.',delBtn:'Delete',kidDelQ:x=>`Delete ${x}'s profile?`,kidDelP:'All their stars will be erased.',lastKid:'You must keep at least one profile',sumT:n=>`📋 Missions (${n})`,sumR:n=>`🎁 Rewards (${n})`,mgT:'Missions',rwT:'Rewards',addBtn:'Add',nameP:'Name',ptsP:'Points',costP:'Cost',resetDef:'Restore original missions and rewards',confirmBuy:x=>`Parent confirms: ${x}`,pinShort:'4 digits',locale:'en-GB',bravo:'Well done!',wipeT:'Testing: erase everything',wipeBtn:'Erase everything (test)',wipeQ:'Erase everything?',wipeP:'All children, stars, missions and settings are deleted on this device. The app starts over like the first launch. This cannot be undone.',wipeY:'Erase everything',whyP:'Why?',birthLbl:'Birth (month/year)',ageYears:n=>`${n} years old`,ageNew:(nm,a)=>`${nm} moved to a new age range (${a}). Update missions and rewards?`,ageKeep:'Keep',editTasks:'✏️ Edit missions',ageT:'How old?',ageSub:'We prepare missions and rewards that fit. You can change everything later.',ageLbl:'Age range',ageChg:'Change age range?',ageChgP:'Missions and rewards will be replaced by those of this range. Stars do not change.',ageY:'Replace',ages:{'3-5':'3 to 5 years','6-8':'6 to 8 years','9-12':'9 to 12 years','13-15':'13 to 15 years','16-18':'16 to 18 years'},
 obLangT:'Language',obParentT:"What's your name?",obParentP:'Your first name',obCodeL:'Parent code (4 digits, optional)',obCodeHelp:'Leave empty to keep the default code. You can change it later in Settings.',obKidT:'Add a child',obKidName:"Child's first name",obKidAge:'Age',obAdded:'Added',obAddKid:'+ Add another child',obDone:'Start',obNext:'Next',obNeedName:"Enter the child's name",obBadCode:'The code must be 4 digits'}
 };
+// Strings for house chores (shared tasks) and secret missions
+const fmtC=c=>String(c).replace('.',lang()==='en'?'.':',');
+Object.assign(T.fr,{gh:'Pour toute la maison',ghSub:c=>`étoiles ×${fmtC(c)} · +1 si tu y penses tout seul`,sClaim:"🙋 Je m'en occupe",sDone:"✓ C'est fait !",sRel:'Laisser',sBy:n=>`🙋 ${n} s'en occupe`,sWait:n=>`⏳ ${n} : à valider`,sOk:n=>`✓ Fait par ${n}`,sVal:'✓ Valider',sNo:'Pas fait',sAsg:'Confier à :',sPro:'+1 initiative',sAsgd:'confiée par le parent',
+sumS:n=>`🏠 Tâches de la maison (${n})`,sCoefL:'Bonus des tâches de la maison',sCheckL:'Le parent valide les tâches de la maison',newS:'Nouvelle tâche de la maison',
+sHelp:"Ces tâches appartiennent à toute la famille. Le premier enfant qui appuie sur « Je m'en occupe » la réserve. Les étoiles sont multipliées par le bonus, et +1 étoile d'initiative si l'enfant la prend sans qu'on la lui confie.",shKid:'Voit les tâches de la maison',sDoneT:'Bravo, merci pour la maison !',
+secL:'🤫 Missions secrètes par jour',secHelp:"Chaque jour, des missions déjà bien connues sont cachées : l'enfant doit s'en souvenir seul. Réussie = étoiles ×2. Oubliée = aucune perte.",secT:'Missions secrètes',secSub:"à toi de t'en souvenir !",secCard:i=>`Mission secrète n°${i}`,secCardP:"Tu sais ce que c'est ? Fais-la, puis révèle-la.",secRev:'Révéler',secQ:'Ta mission secrète était :',secDid:p=>`Oui, je l'ai faite ! +${p} ⭐`,secNot:'Pas encore',secWin:"Bravo, tu t'en es souvenu ! Étoiles ×2",secMiss:"Pas grave, elle est maintenant dans ta liste.",secTag:'🤫 secrète',secOk:'×2 mémoire',
+secStat:(ok,n)=>`Sur 14 jours : ${ok} / ${n} missions secrètes réussies`,secNone:'Pas encore de mission secrète sur les 14 derniers jours.',secUp:' · Plus de 80 % : on peut passer à 2 par jour.',secDown:" · Beaucoup d'oublis : on peut revenir à 1 par jour."});
+Object.assign(T.he,{gh:'בשביל כל הבית',ghSub:c=>`כוכבים ×${c} · ‎+1 אם חשבת על זה לבד`,sClaim:'🙋 אני על זה',sDone:'✓ סיימתי!',sRel:'לוותר',sBy:n=>`🙋 ${n} על זה`,sWait:n=>`⏳ ${n}: מחכה לאישור`,sOk:n=>`✓ ${n} עשה/תה את זה`,sVal:'✓ לאשר',sNo:'לא נעשה',sAsg:'להטיל על:',sPro:'‎+1 יוזמה',sAsgd:'ההורה ביקש',
+sumS:n=>`🏠 משימות הבית (${n})`,sCoefL:'בונוס משימות הבית',sCheckL:'ההורה מאשר את משימות הבית',newS:'משימת בית חדשה',
+sHelp:'המשימות האלה שייכות לכל המשפחה. הילד הראשון שלוחץ „אני על זה” שומר אותה לעצמו. הכוכבים מוכפלים בבונוס, ועוד כוכב יוזמה אם לקח אותה בלי שביקשו ממנו.',shKid:'רואה את משימות הבית',sDoneT:'כל הכבוד, תודה בשם הבית!',
+secL:'🤫 משימות סודיות ביום',secHelp:'כל יום מוסתרות משימות שהילד כבר מכיר טוב: צריך לזכור אותן לבד. הצלחה = כוכבים ×2. שכחה = בלי הפסד.',secT:'משימות סודיות',secSub:'תזכרו לבד!',secCard:i=>`משימה סודית מס׳ ${i}`,secCardP:'יודעים מה זה? עושים ואז מגלים.',secRev:'לגלות',secQ:'המשימה הסודית הייתה:',secDid:p=>`כן, עשיתי! +${p} ⭐`,secNot:'עוד לא',secWin:'כל הכבוד, זכרת לבד! כוכבים ×2',secMiss:'לא נורא, עכשיו היא ברשימה.',secTag:'🤫 סודית',secOk:'×2 זיכרון',
+secStat:(ok,n)=>`ב-14 ימים: ${ok} / ${n} משימות סודיות הצליחו`,secNone:'עוד אין משימות סודיות ב-14 הימים האחרונים.',secUp:' · מעל 80%: אפשר לעבור ל-2 ביום.',secDown:' · הרבה שכחות: אפשר לחזור ל-1 ביום.'});
+Object.assign(T.en,{gh:'For the whole house',ghSub:c=>`stars ×${fmtC(c)} · +1 if you think of it yourself`,sClaim:"🙋 I'll do it",sDone:'✓ Done!',sRel:'Let go',sBy:n=>`🙋 ${n} is on it`,sWait:n=>`⏳ ${n}: waiting for a check`,sOk:n=>`✓ Done by ${n}`,sVal:'✓ Approve',sNo:'Not done',sAsg:'Assign to:',sPro:'+1 initiative',sAsgd:'assigned by a parent',
+sumS:n=>`🏠 House chores (${n})`,sCoefL:'House chore bonus',sCheckL:'A parent approves house chores',newS:'New house chore',
+sHelp:"These chores belong to the whole family. The first child who taps “I'll do it” takes it. Stars are multiplied by the bonus, plus 1 initiative star if the child takes it without being assigned.",shKid:'Sees house chores',sDoneT:'Well done, thanks for helping the house!',
+secL:'🤫 Secret missions per day',secHelp:'Each day, missions the child already knows well are hidden: they must remember them alone. Done = stars ×2. Forgotten = nothing lost.',secT:'Secret missions',secSub:'remember it yourself!',secCard:i=>`Secret mission #${i}`,secCardP:'Do you know what it is? Do it, then reveal it.',secRev:'Reveal',secQ:'Your secret mission was:',secDid:p=>`Yes, I did it! +${p} ⭐`,secNot:'Not yet',secWin:'Well done, you remembered! Stars ×2',secMiss:'No worries, it is now in your list.',secTag:'🤫 secret',secOk:'×2 memory',
+secStat:(ok,n)=>`Last 14 days: ${ok} / ${n} secret missions done`,secNone:'No secret missions in the last 14 days yet.',secUp:' · Over 80%: you could move to 2 per day.',secDown:' · Many forgotten: you could go back to 1 per day.'});
+// Default house chores shared by the whole family
+const DEF_S=[
+ {id:'h1',e:'🍽️',p:2,fr:'Vider le lave-vaisselle',he:'לפרוק את המדיח',en:'Empty the dishwasher'},
+ {id:'h2',e:'🗑️',p:2,fr:'Sortir les poubelles',he:'להוציא את הזבל',en:'Take out the trash'},
+ {id:'h3',e:'🛒',p:2,fr:'Ranger les courses',he:'לסדר את הקניות',en:'Put the groceries away'},
+ {id:'h4',e:'🍴',p:1,fr:'Mettre la table',he:'לערוך את השולחן',en:'Set the table'},
+ {id:'h5',e:'👕',p:3,fr:'Plier le linge de toute la famille',he:'לקפל את הכביסה של כל המשפחה',en:"Fold the whole family's laundry"},
+ {id:'h6',e:'🧹',p:3,fr:"Passer l'aspirateur dans le salon",he:'לשאוב אבק בסלון',en:'Vacuum the living room'}
+];
 
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -456,9 +502,71 @@ const L=()=>T[lang()];
 const nm=o=>{const l=lang();if(l==='en')return o.en||EN[o.fr]||o.fr||o.he||'';return o[l]||o.he||o.fr||''};
 
 function dayPts(d){sync();if(!d||!d.done)return 0;let p=0;for(const v of Object.values(d.done))p+=Number(v)||0;if(ess().every(t=>d.done[t.id]))p+=2;return p}
+/* house chores (family-wide): G.shared = task list, G.sd = { "YYYY-MM-DD": { <choreId>: { k: kidId, st: "c"|"d"|"o", asg?: 1, p?: points } } }
+   st: c = claimed, d = done and waiting for a parent check, o = approved (points count) */
+const SHARED=()=>Array.isArray(G.shared)?G.shared:DEF_S;
+const coef=()=>Number(G.coef)||1.5;
+const sCheck=()=>G.sCheck!==false;
+const eff=x=>Math.ceil((Number(x.p)||1)*coef());
+const sday=k=>(G.sd&&G.sd[k])||{};
+// Chores are on by default from 9 years old; the parent can override per child
+const shOn=c=>c.sh!==undefined&&c.sh!==null?!!c.sh:!['3-5','6-8'].includes(c.age||'6-8');
+function sharedPts(kid,onlyKey){let p=0;for(const [k,day] of Object.entries(G.sd||{})){if(onlyKey&&k!==onlyKey)continue;for(const v of Object.values(day))if(v&&v.k===kid&&v.st==='o')p+=Number(v.p)||0}return p}
+function setSd(k,id,val){G.sd=G.sd||{};const day={...(G.sd[k]||{})};if(val)day[id]=val;else delete day[id];G.sd[k]=day;lsSave();render()}
+
+function sharedHtml(t){
+ if(!SHARED().length||!(dad||shOn(S.cfg)))return '';
+ const sd=sday(viewKey),act=dad||viewKey===key(new Date());
+ const kidBtns=id=>G.order.map(k=>`<button type="button" class="btn alt" data-sas="${esc(id)}|${esc(k)}">${esc(kav(k))} ${esc(kname(k))}</button>`).join('');
+ return `<div class="grp"><h3>🏠 ${esc(t.gh)}<small>${esc(t.ghSub(coef()))}</small></h3><div class="grid">`+SHARED().map(x=>{
+  const st=sd[x.id],e=eff(x),who=st?kname(st.k):'',mine=st&&st.k===G.cur;
+  let small='',acts='',pts=`+${e} ⭐`,on=false;
+  if(!st){small=t.sPro;if(act)acts=dad?`<span>${esc(t.sAsg)}</span>`+kidBtns(x.id):`<button type="button" class="btn" data-sc="${esc(x.id)}">${esc(t.sClaim)}</button>`}
+  else if(st.st==='c'){small=t.sBy(who)+(st.asg?` · ${t.sAsgd}`:'');pts=`+${e+(st.asg?0:1)} ⭐`;
+   if(dad)acts=`<button type="button" class="btn" data-sok="${esc(x.id)}">${esc(t.sVal)}</button><button type="button" class="btn alt" data-sr="${esc(x.id)}">${esc(t.sRel)}</button>`;
+   else if(mine&&act)acts=`<button type="button" class="btn" data-sd="${esc(x.id)}">${esc(t.sDone)}</button><button type="button" class="btn alt" data-sr="${esc(x.id)}">${esc(t.sRel)}</button>`}
+  else if(st.st==='d'){small=t.sWait(who);pts=`+${Number(st.p)||e} ⭐`;
+   if(dad)acts=`<button type="button" class="btn" data-sok="${esc(x.id)}">${esc(t.sVal)}</button><button type="button" class="btn alt" data-sno="${esc(x.id)}">${esc(t.sNo)}</button>`}
+  else{on=true;small=t.sOk(who);pts=`+${Number(st.p)||e} ⭐`;if(dad)acts=`<button type="button" class="btn alt" data-sno="${esc(x.id)}">${esc(t.sNo)}</button>`}
+  return `<div class="task sh" data-shr="${esc(x.id)}" aria-pressed="${on}"><span class="e">${x.e}</span><span class="l">${esc(nm(x))}<small>${esc(small)}</small></span><span class="p">${pts}</span>${acts?`<div class="acts">${acts}</div>`:''}</div>`}).join('')+`</div></div>`;
+}
+function sharedAct(e){
+ const g=(a)=>{const el=e.target.closest('['+a+']');return el?el.getAttribute(a):null};
+ const k=viewKey,sd=sday(k);let id;
+ const pts=(x,st)=>eff(x)+(st&&st.asg?0:1);
+ if((id=g('data-sc'))){if(sd[id]){render();return true}setSd(k,id,{k:G.cur,st:'c'});return true}
+ if((id=g('data-sas'))&&dad){const [cid,kid]=id.split('|');setSd(k,cid,{k:kid,st:'c',asg:1});return true}
+ if((id=g('data-sr'))){const st=sd[id];if(st&&(dad||st.k===G.cur))setSd(k,id,null);return true}
+ if((id=g('data-sd'))){const st=sd[id],x=SHARED().find(y=>y.id===id);if(!st||!x||st.k!==G.cur)return true;
+  const p=pts(x,st);setSd(k,id,{...st,st:sCheck()?'d':'o',p});
+  const card=document.querySelector(`[data-shr="${id}"]`);if(card){const f=document.createElement('span');f.className='fly';f.textContent='+'+p+' ⭐';card.appendChild(f);setTimeout(()=>f.remove(),900)}
+  toast('🎉 '+L().sDoneT);return true}
+ if((id=g('data-sok'))&&dad){const st=sd[id],x=SHARED().find(y=>y.id===id);if(!st||!x)return true;setSd(k,id,{...st,st:'o',p:Number(st.p)||pts(x,st)});return true}
+ if((id=g('data-sno'))&&dad){const st=sd[id];if(!st)return true;const o={k:st.k,st:'c'};if(st.asg)o.asg=1;setSd(k,id,o);return true}
+ return false;
+}
+/* secret missions: S.days[k].sec = hidden task ids, .secN = setting used, .rev = { <taskId>: "ok"|"miss" } */
+const secEligible=()=>TASKS.filter(t=>t.g!=='b'&&!t.dad);
+function ensureSecret(k){
+ const n=Number(S.cfg.secret)||0,d=S.days[k];
+ if(d&&d.secN===n)return;
+ if(d&&d.rev&&Object.keys(d.rev).length)return;
+ const done=(d&&d.done)||{};
+ const pool=secEligible().filter(t=>!done[t.id]);
+ // Prefer tasks the child already does regularly (at least 4 of the last 7 days)
+ const base=fromKey(k),score=t=>{let c=0;for(let i=1;i<=7;i++){const x=new Date(base);x.setDate(x.getDate()-i);const dd=S.days[key(x)];if(dd&&dd.done&&dd.done[t.id])c++}return c};
+ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const good=shuffle(pool.filter(t=>score(t)>=4)),rest=shuffle(pool.filter(t=>score(t)<4));
+ const sec=[...good,...rest].slice(0,Math.min(n,Math.max(0,pool.length-1))).map(t=>t.id);
+ S.days[k]={...(d||{id:k,done:{}}),id:k,sec,secN:n,rev:{}};lsSave();
+}
+const isSec=(d,id)=>!!(d&&Array.isArray(d.sec)&&d.sec.includes(id));
+function secStats(){let ok=0,n=0;const now=new Date();for(let i=1;i<=14;i++){const x=new Date(now);x.setDate(x.getDate()-i);const d=S.days[key(x)];if(!d||!Array.isArray(d.sec))continue;for(const id of d.sec){if(!TASKS.some(t=>t.id===id))continue;n++;if(d.rev&&d.rev[id]==='ok'&&d.done&&d.done[id])ok++}}return {ok,n}}
+
 function totals(){
  let earned=0,bal=0;
  for(const d of Object.values(S.days)){const p=dayPts(d);earned+=p;bal+=p}
+ {const p=sharedPts(G.cur);earned+=p;bal+=p}
  for(const a of Object.values(S.adj)){const v=Number(a.d)||0;bal+=v;if(v>0)earned+=v}
  for(const s of Object.values(S.spends))bal-=Number(s.c)||0;
  return {earned,bal:Math.max(0,bal)};
@@ -537,19 +645,29 @@ function render(){
 
  /* today */
  const tk=key(new Date());if(!dad)viewKey=tk;
+ if(viewKey===tk&&loaded)ensureSecret(tk);
  const d=S.days[viewKey]||{done:{}};const dn=d.done||{};
+ const rev=d.rev||{},sec=(Array.isArray(d.sec)?d.sec:[]).filter(id=>TASKS.some(x=>x.id===id));
+ // For the child: a secret is hidden until revealed; a remembered one shows as a success card
+ const hidden=id=>!dad&&sec.includes(id)&&(!rev[id]||(rev[id]==='ok'&&dn[id]));
  let ds=new Intl.DateTimeFormat(t.locale,{weekday:'long',day:'numeric',month:'long'}).format(fromKey(viewKey));
  $('dayT').textContent=(viewKey===tk?t.today+' · ':'')+ds;
  $('prev').hidden=!dad;$('next').hidden=!dad||viewKey>=tk;
  $('prev').textContent=he?'›':'‹';$('next').textContent=he?'‹':'›';
  $('prev').setAttribute('aria-label',t.prev);$('next').setAttribute('aria-label',t.next);
  const ndone=ess().filter(x=>dn[x.id]).length;
- $('prog').textContent=t.prog(ndone,ess().length)+' · ⭐ '+dayPts(d);
+ $('prog').textContent=t.prog(ndone,ess().length)+' · ⭐ '+(dayPts(d)+sharedPts(G.cur,viewKey));
  $('pbar').style.width=ndone/ess().length*100+'%';
  $('perf').textContent=ndone===ess().length?'🎉 '+t.perfect:t.perfHint(ess().length-ndone);
  $('perf').style.background=ndone===ess().length?'':'var(--soft)';$('perf').style.color=ndone===ess().length?'':'var(--ink)';
- $('groups').innerHTML=Object.entries(GR).map(([g,[lab,ic]])=>`<div class="grp"><h3>${ic} ${esc(t[lab])}${g==='b'?`<small>${esc(t.gbSub)}</small>`:''}</h3><div class="grid">`+
-  TASKS.filter(x=>x.g===g).map(x=>{const on=!!dn[x.id],lk=x.dad&&!dad;return `<button type="button" class="task${lk?' lk':''}" data-task="${x.id}" aria-pressed="${on}"><span class="e">${x.e}</span><span class="l">${esc(nm(x))}${x.dad?`<small>🔒 ${esc(t.check)}</small>`:''}</span><span class="p">+${x.p} ⭐</span><span class="ck">${on?'✓':''}</span></button>`}).join('')+`</div></div>`).join('');
+ let secH='';
+ if(!dad&&sec.length){
+  secH=`<div class="grp"><h3>🤫 ${esc(t.secT)}<small>${esc(t.secSub)}</small></h3><div class="grid">`+sec.map((id,i)=>{const x=TASKS.find(y=>y.id===id);
+   if(rev[id]==='ok'&&dn[id])return `<div class="task sec" aria-pressed="true"><span class="e">${x.e}</span><span class="l">${esc(nm(x))}<small>🤫 ${esc(t.secOk)}</small></span><span class="p">+${Number(dn[id])||0} ⭐</span><span class="ck">✓</span></div>`;
+   if(!rev[id])return `<div class="task sec sh"><span class="e">🤫</span><span class="l">${esc(t.secCard(i+1))}<small>${esc(t.secCardP)}</small></span><span class="p">+${x.p*2} ⭐</span><div class="acts"><button type="button" class="btn" data-srev="${esc(id)}">${esc(t.secRev)}</button></div></div>`;
+   return ''}).join('')+`</div></div>`}
+ $('groups').innerHTML=secH+Object.entries(GR).map(([g,[lab,ic]])=>{const xs=TASKS.filter(x=>x.g===g&&!hidden(x.id));if(!xs.length)return '';return `<div class="grp"><h3>${ic} ${esc(t[lab])}${g==='b'?`<small>${esc(t.gbSub)}</small>`:''}</h3><div class="grid">`+
+  xs.map(x=>{const on=!!dn[x.id],lk=x.dad&&!dad,s=sec.includes(x.id),p=on?(Number(dn[x.id])||x.p):(s&&rev[x.id]!=='miss'?x.p*2:x.p);return `<button type="button" class="task${lk?' lk':''}" data-task="${x.id}" aria-pressed="${on}"><span class="e">${x.e}</span><span class="l">${esc(nm(x))}${s?`<span class="tag">${esc(t.secTag)}</span>`:''}${x.dad?`<small>🔒 ${esc(t.check)}</small>`:''}</span><span class="p">+${p} ⭐</span><span class="ck">${on?'✓':''}</span></button>`}).join('')+`</div></div>`}).join('')+sharedHtml(t);
  $('editBar').hidden=!dad;
 
  /* shop */
@@ -565,6 +683,9 @@ function render(){
   $('sumT').textContent=t.sumT(TASKS.length);$('sumR').textContent=t.sumR(REW.length);
   $('mgT').innerHTML=Object.entries(GR).map(([g,[lab]])=>{const xs=TASKS.filter(x=>x.g===g);return xs.length?`<li style="border:0;padding-top:12px"><b style="color:var(--hot)">${esc(t[lab])}</b></li>`+xs.map(x=>`<li><span class="nmw">${esc(x.e||'')} <input class="nm" maxlength="50" value="${esc(nm(x))}" data-tn="${esc(x.id)}" aria-label="${esc(t.nameP)}"></span><input type="number" min="1" max="50" value="${Number(x.p)||1}" data-pt="${esc(x.id)}" aria-label="${esc(t.ptsP)}"><button type="button" data-delt="${esc(x.id)}" aria-label="${esc(t.delBtn)}">✕</button></li>`).join(''):''}).join('');
   $('mgR').innerHTML=REW.map(x=>`<li><span class="nmw">${esc(x.e||'')} <input class="nm" maxlength="50" value="${esc(nm(x))}" data-rn="${esc(x.id)}" aria-label="${esc(t.nameP)}"></span><input type="number" min="1" max="9999" value="${Number(x.c)||1}" data-pc="${esc(x.id)}" aria-label="${esc(t.costP)}"><button type="button" data-delr="${esc(x.id)}" aria-label="${esc(t.delBtn)}">✕</button></li>`).join('');
+  $('sumS').textContent=t.sumS(SHARED().length);$('coefSel').value=String(coef());$('sCheck').checked=sCheck();
+  $('mgS').innerHTML=SHARED().map(x=>`<li><span class="nmw">${esc(x.e||'')} <input class="nm" maxlength="50" value="${esc(nm(x))}" data-sn="${esc(x.id)}" aria-label="${esc(t.nameP)}"></span><input type="number" min="1" max="50" value="${Number(x.p)||1}" data-sp="${esc(x.id)}" aria-label="${esc(t.ptsP)}"><button type="button" data-dels="${esc(x.id)}" aria-label="${esc(t.delBtn)}">✕</button></li>`).join('');
+  {const st=secStats();$('secStat').textContent=st.n?t.secStat(st.ok,st.n)+(st.n>=7&&st.ok/st.n>=.8&&(Number(S.cfg.secret)||0)<2?t.secUp:st.n>=7&&st.ok/st.n<.4&&(Number(S.cfg.secret)||0)>1?t.secDown:''):((Number(S.cfg.secret)||0)?t.secNone:'')}
   const gs=$('ntG');if(!gs.options.length||gs.dataset.l!==lang()){gs.dataset.l=lang();gs.innerHTML=Object.entries(GR).map(([g,[lab]])=>`<option value="${g}">${esc(t[lab])}</option>`).join('')}
   for(const el of document.querySelectorAll('[data-tp]'))el.placeholder=t[el.dataset.tp];
  }
@@ -590,7 +711,8 @@ function openPin(forWhat){pinFor=forWhat||'parent';$('pinIn').value='';$('err').
  $('pinH').textContent=pinFor.startsWith('kid:')?L().kidCodeT(kname(pinFor.slice(4))):L().pinT;
  $('pinT2').textContent=pendingBuy?L().confirmBuy(nm(REW.find(x=>x.id===pendingBuy))):'';$('pinOv').hidden=false;$('pinIn').focus()}
 let askFn=null;
-function ask(title,text,yes,fn,no){$('askNo').textContent=no||L().cancel;$('askT').textContent=title;$('askP').textContent=text;$('askYes').textContent=yes;askFn=fn;$('askOv').hidden=false}
+let askNoFn=null;
+function ask(title,text,yes,fn,no,noFn,soft){$('askNo').textContent=no||L().cancel;$('askT').textContent=title;$('askP').textContent=text;$('askYes').textContent=yes;$('askYes').style.background=soft?'var(--teal)':'#b3261e';askFn=fn;askNoFn=noFn||null;$('askOv').hidden=false}
 const EMOS='⭐🌟🛏️👗👕🧦👟🪥🛁🧺🧸📚✏️🎒🍽️🍳🥗🧹🧽🪴🐶🐱🏠🗑️🛒💛🎵📖🧩🎨🚲⚽🎁🍦🍿🍕🎂📺🌙🎡👭🎮🍫🦄🌈🐻🦊🐰👧👦🙂😎👑'.match(/\p{Extended_Pictographic}\uFE0F?/gu)||[];
 let emoTarget=null;
 const KIDEMO=['👧','👦','🧒','👶','👸','🤴','🧚','🦸','🧙','🥷','🐱','🐶','🦄','🐻','🦊','🐰','🐼','🦁'];
@@ -602,17 +724,32 @@ function toggle(id,el){
  const x=TASKS.find(t=>t.id===id);if(!x)return;
  if(x.dad&&!dad){toast('🔒 '+L().check);return}
  const k=viewKey,cur=S.days[k]||{id:k,done:{}};
- const done={...(cur.done||{})};const was=ess().every(t=>done[t.id]);
- if(done[id])delete done[id];else done[id]=x.p;
- if(!put('days/'+k,{id:k,done}))return;
+ const done={...(cur.done||{})},rev={...(cur.rev||{})};const was=ess().every(t=>done[t.id]);
+ const s=isSec(cur,id);
+ if(s&&!dad&&!rev[id])return;
+ if(done[id]){delete done[id];if(s&&dad)rev[id]='miss'}
+ else if(s&&rev[id]!=='miss'){done[id]=x.p*2;rev[id]='ok'}
+ else done[id]=x.p;
+ if(!put('days/'+k,{...cur,id:k,done,rev}))return;
  if(done[id]){
   const card=document.querySelector(`[data-task="${id}"]`);
-  if(card){const f=document.createElement('span');f.className='fly';f.textContent='+'+x.p+' ⭐';card.appendChild(f);setTimeout(()=>f.remove(),900)}
+  if(card){const f=document.createElement('span');f.className='fly';f.textContent='+'+done[id]+' ⭐';card.appendChild(f);setTimeout(()=>f.remove(),900)}
   if(!was&&ess().every(t=>done[t.id]))toast('🎉 '+L().perfect);
  }
 }
+// Reveal a secret mission: the child says whether they remembered it (x2) or not (no loss, it joins the list)
+function reveal(id){
+ const k=viewKey,cur=S.days[k];if(!cur||!isSec(cur,id))return;const x=TASKS.find(t=>t.id===id);if(!x)return;
+ const save=(ok)=>{const c=S.days[k]||cur,done={...(c.done||{})},rev={...(c.rev||{})},was=ess().every(t=>done[t.id]);
+  rev[id]=ok?'ok':'miss';if(ok)done[id]=x.p*2;
+  if(!put('days/'+k,{...c,id:k,done,rev}))return;
+  if(ok){toast('🎉 '+L().secWin);if(!was&&ess().every(t=>done[t.id]))setTimeout(()=>toast('🎉 '+L().perfect),2700)}else toast(L().secMiss)};
+ ask(L().secQ,x.e+' '+nm(x),L().secDid(x.p*2),()=>save(true),L().secNot,()=>save(false),true);
+}
 document.addEventListener('click',e=>{
  const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;render();window.scrollTo(0,0);return}
+ const rv=e.target.closest('[data-srev]');if(rv){reveal(rv.dataset.srev);return}
+ if(sharedAct(e))return;
  const ts=e.target.closest('[data-task]');if(ts){toggle(ts.dataset.task,ts);return}
  const by=e.target.closest('[data-buy]');if(by&&dad){buy(by.dataset.buy);return}
  const ak=e.target.closest('[data-ask]');if(ak){pendingBuy=ak.dataset.ask;openPin();return}
@@ -639,15 +776,19 @@ const bracketOf=a=>a<6?'3-5':a<9?'6-8':a<13?'9-12':a<16?'13-15':'16-18';
 const applyAge=a=>{const o={...S.cfg,age:a},pr=preset(a);delete o.tasks;delete o.rews;if(pr.tasks){o.tasks=pr.tasks;o.rews=pr.rews}put('state/config',o);fillProf();render()};
 function checkAge(){const a=ageOf(S.cfg.birth);if(a===null)return;const br=bracketOf(a),cur=S.cfg.age||'6-8';if(br===cur||S.cfg.ageNote===br)return;
  ask(L().ageNew(S.cfg.name||'',L().ages[br]),L().ageChgP,L().ageY,()=>applyAge(br),L().ageKeep);S.cfg.ageNote=br;lsSave()}
-function fillProf(){$('birth').value=S.cfg.birth||'';{const a=ageOf(S.cfg.birth);$('ageNow').textContent=a===null?'':L().ageYears(a)}$('ageSel').innerHTML=Object.entries(L().ages).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');$('ageSel').value=S.cfg.age||'6-8';$('nameIn').value=S.cfg.name||'';$('kidCode').value=S.cfg.code||'';$('avBtn').textContent=S.cfg.av||'🙂'}
+function fillProf(){$('birth').value=S.cfg.birth||'';{const a=ageOf(S.cfg.birth);$('ageNow').textContent=a===null?'':L().ageYears(a)}$('ageSel').innerHTML=Object.entries(L().ages).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');$('ageSel').value=S.cfg.age||'6-8';$('nameIn').value=S.cfg.name||'';$('kidCode').value=S.cfg.code||'';$('avBtn').textContent=S.cfg.av||'🙂';$('secSel').value=String(Number(S.cfg.secret)||0);$('shKid').checked=shOn(S.cfg)}
+$('secSel').onchange=()=>{if(put('state/config',{...S.cfg,secret:Number($('secSel').value)||0}))toast(L().saved)};
+$('shKid').onchange=()=>{if(put('state/config',{...S.cfg,sh:$('shKid').checked}))toast(L().saved)};
+$('coefSel').onchange=()=>{G.coef=Number($('coefSel').value)||1.5;lsSave();render();toast(L().saved)};
+$('sCheck').onchange=()=>{G.sCheck=$('sCheck').checked;lsSave();render();toast(L().saved)};
 $('birth').onchange=()=>{const v=$('birth').value;put('state/config',{...S.cfg,birth:v,ageNote:''});fillProf();checkAge()};
 $('ageSel').onchange=()=>{const a=$('ageSel').value;ask(L().ageChg,L().ageChgP,L().ageY,()=>{const o={...S.cfg,age:a},pr=preset(a);delete o.tasks;delete o.rews;if(pr.tasks){o.tasks=pr.tasks;o.rews=pr.rews}put('state/config',o);fillProf();render()});$('ageSel').value=S.cfg.age||'6-8'};
 $('nameSave').onclick=()=>{const v=$('nameIn').value.trim(),c=$('kidCode').value.trim();if(c&&!/^\d{4}$/.test(c)){toast(L().pinShort);return}
  if(put('state/config',{...S.cfg,name:v,code:c||null,av:$('avBtn').textContent}))toast(L().saved)};
 $('kidDel').onclick=()=>{if(G.order.length<2){toast(L().lastKid);return}const id=G.cur,nmK=kname(id);
- ask(L().kidDelQ(nmK),L().kidDelP,L().delBtn,()=>{G.order=G.order.filter(x=>x!==id);delete G.kids[id];G.cur=G.order[0];S=Object.assign(blank(),G.kids[G.cur]);lsSave();fillProf();render();toast(L().saved)})};
-$('askNo').onclick=()=>{$('askOv').hidden=true;askFn=null};
-$('askYes').onclick=()=>{$('askOv').hidden=true;const f=askFn;askFn=null;if(f)f()};
+ ask(L().kidDelQ(nmK),L().kidDelP,L().delBtn,()=>{G.order=G.order.filter(x=>x!==id);delete G.kids[id];for(const day of Object.values(G.sd||{}))for(const [cid,v] of Object.entries(day))if(v&&v.k===id)delete day[cid];G.cur=G.order[0];S=Object.assign(blank(),G.kids[G.cur]);lsSave();fillProf();render();toast(L().saved)})};
+$('askNo').onclick=()=>{$('askOv').hidden=true;askFn=null;const f=askNoFn;askNoFn=null;if(f)f()};
+$('askYes').onclick=()=>{$('askOv').hidden=true;const f=askFn;askFn=null;askNoFn=null;if(f)f()};
 $('emoX').onclick=()=>{$('emoOv').hidden=true};
 $('emoOk').onclick=()=>{const v=$('emoIn').value.trim();if(v&&emoTarget)$(emoTarget).textContent=v;$('emoOv').hidden=true};
 document.addEventListener('click',e=>{
@@ -704,12 +845,19 @@ document.addEventListener('change',e=>{if(!dad)return;
  const pt=e.target.closest('[data-pt]');if(pt){const v=Math.max(1,Math.min(50,parseInt(pt.value,10)||1));saveT(TASKS.map(x=>x.id===pt.dataset.pt?{...x,p:v}:x))}
  const tn=e.target.closest('[data-tn]');if(tn){const v=tn.value.trim().slice(0,50);if(v){const l=lang();saveT(TASKS.map(x=>x.id===tn.dataset.tn?{...x,[l]:v}:x));toast(L().saved)}else render()}
  const rn=e.target.closest('[data-rn]');if(rn){const v=rn.value.trim().slice(0,50);if(v){const l=lang();saveR(REW.map(x=>x.id===rn.dataset.rn?{...x,[l]:v}:x));toast(L().saved)}else render()}
- const pc=e.target.closest('[data-pc]');if(pc){const v=Math.max(1,Math.min(9999,parseInt(pc.value,10)||1));saveR(REW.map(x=>x.id===pc.dataset.pc?{...x,c:v}:x))}});
+ const pc=e.target.closest('[data-pc]');if(pc){const v=Math.max(1,Math.min(9999,parseInt(pc.value,10)||1));saveR(REW.map(x=>x.id===pc.dataset.pc?{...x,c:v}:x))}
+ const sn=e.target.closest('[data-sn]');if(sn){const v=sn.value.trim().slice(0,50);if(v){const l=lang();saveS(SHARED().map(x=>x.id===sn.dataset.sn?{...x,[l]:v}:x));toast(L().saved)}else render()}
+ const sp=e.target.closest('[data-sp]');if(sp){const v=Math.max(1,Math.min(50,parseInt(sp.value,10)||1));saveS(SHARED().map(x=>x.id===sp.dataset.sp?{...x,p:v}:x))}});
+const saveS=a=>{G.shared=a;lsSave();render()};
 document.addEventListener('click',e=>{if(!dad)return;
  const dt=e.target.closest('[data-delt]');if(dt){const x=TASKS.find(y=>y.id===dt.dataset.delt);if(!x)return;
   ask(L().delQ(nm(x)),L().delP,L().delBtn,()=>{const old=TASKS;saveT(TASKS.filter(y=>y.id!==x.id));toast(L().saved,L().undo,()=>saveT(old))})}
  const dr=e.target.closest('[data-delr]');if(dr){const x=REW.find(y=>y.id===dr.dataset.delr);if(!x)return;
-  ask(L().delQ(nm(x)),L().delP,L().delBtn,()=>{const old=REW;saveR(REW.filter(y=>y.id!==x.id));toast(L().saved,L().undo,()=>saveR(old))})}});
+  ask(L().delQ(nm(x)),L().delP,L().delBtn,()=>{const old=REW;saveR(REW.filter(y=>y.id!==x.id));toast(L().saved,L().undo,()=>saveR(old))})}
+ const ds=e.target.closest('[data-dels]');if(ds){const x=SHARED().find(y=>y.id===ds.dataset.dels);if(!x)return;
+  ask(L().delQ(nm(x)),L().delP,L().delBtn,()=>{const old=SHARED();saveS(old.filter(y=>y.id!==x.id));toast(L().saved,L().undo,()=>saveS(old))})}});
+$('nsAdd').onclick=()=>{const n=$('nsN').value.trim();if(!n)return;const p=Math.max(1,Math.min(50,parseInt($('nsP').value,10)||1));
+ saveS([...SHARED(),{id:'h'+Date.now(),e:$('nsE').textContent||'🏠',p,fr:n,he:n}]);$('nsN').value='';$('nsE').textContent='🏠';toast(L().saved)};
 $('ntAdd').onclick=()=>{const n=$('ntN').value.trim();if(!n)return;const p=Math.max(1,Math.min(50,parseInt($('ntP').value,10)||1));
  saveT([...TASKS,{id:'t'+Date.now(),g:$('ntG').value,e:$('ntE').textContent||'⭐',p,fr:n,he:n}]);$('ntN').value='';$('ntE').textContent='⭐';toast(L().saved)};
 $('nrAdd').onclick=()=>{const n=$('nrN').value.trim();if(!n)return;const c=Math.max(1,Math.min(9999,parseInt($('nrC').value,10)||1));
@@ -718,9 +866,11 @@ $('mgDef').onclick=()=>{const o={...S.cfg};const old={tasks:o.tasks,rews:o.rews}
 $('rsGo').onclick=()=>{$('rsOv').hidden=false};
 $('rsNo').onclick=()=>{$('rsOv').hidden=true};
 $('wipeAll').onclick=()=>ask(L().wipeQ,L().wipeP,L().wipeY,()=>{try{for(const k of [LS2,LS,'etoiles-avant-reset'])localStorage.removeItem(k)}catch(e){}location.reload()});
-$('rsYes').onclick=()=>{$('rsOv').hidden=true;const old=JSON.stringify(S);try{localStorage.setItem('etoiles-avant-reset',old)}catch(e){}
+$('rsYes').onclick=()=>{$('rsOv').hidden=true;const old=JSON.stringify(S),oldSd=JSON.stringify(G.sd||{});try{localStorage.setItem('etoiles-avant-reset',old)}catch(e){}
+ // Also drop this child's house chores so the jar really goes back to 0
+ const sd={};for(const [k,day] of Object.entries(G.sd||{})){const o={};for(const [id,v] of Object.entries(day))if(!v||v.k!==G.cur)o[id]=v;sd[k]=o}G.sd=sd;
  S={cfg:S.cfg,bac:0,days:{},spends:{},adj:{}};lsSave();render();window.scrollTo(0,0);
- toast(L().rsDone,L().undo,()=>{try{S=JSON.parse(old)}catch(e){}lsSave();render()})};
+ toast(L().rsDone,L().undo,()=>{try{S=JSON.parse(old);G.sd=JSON.parse(oldSd)}catch(e){}lsSave();render()})};
 $('bkMake').onclick=()=>{lsSave();$('bkTxt').value=JSON.stringify(G);$('bkTxt').select();try{navigator.clipboard.writeText($('bkTxt').value).then(()=>toast(L().saved))}catch(e){}};
 $('bkLoad').onclick=()=>{try{const j=JSON.parse($('bkTxt').value);if(!j||typeof j!=='object')throw 0;if(j.kids&&j.order){G=Object.assign(G,j);S=Object.assign(blank(),G.kids[G.cur]||G.kids[G.order[0]]);G.cur=G.cur&&G.kids[G.cur]?G.cur:G.order[0]}else if(j.days){S=Object.assign(blank(),j)}else throw 0;lsSave();fillProf();render();toast(L().saved)}catch(e){toast(L().bad)}};
 }
