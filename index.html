@@ -116,6 +116,14 @@ main{padding-top:18px;padding-bottom:max(60px,calc(env(safe-area-inset-bottom,0p
 .task[aria-pressed=true] .p,.task[aria-pressed=true] .l small{color:#fff}
 .task[aria-pressed=true] .ck{background:#fff;border-color:#fff;color:var(--teal)}
 .task.lk{opacity:.75}
+.task.late{border-color:var(--coral);box-shadow:0 0 0 2px var(--coral) inset}
+.task.late .l small.rt{color:var(--hot);font-weight:700}
+.rem{background:var(--soft);border:2px solid var(--coral);border-radius:16px;padding:10px 14px;margin-bottom:16px;font-weight:700}
+.rem.next{border-color:var(--line);font-weight:400;color:var(--muted)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.days button{border-radius:10px;background:var(--soft);border:2px solid var(--line);font-weight:700;min-height:44px}
+.days button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.dlg input.tm{font-size:24px;letter-spacing:0;width:100%}
 .fly{position:absolute;inset-inline-end:16px;top:4px;font-weight:700;color:var(--sun);font-size:22px;pointer-events:none;animation:fly .9s ease-out forwards;text-shadow:0 1px 2px rgba(0,0,0,.3)}
 @keyframes fly{to{transform:translateY(-40px);opacity:0}}
 .bac{margin-top:26px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:var(--soft);border-radius:20px;padding:16px}
@@ -143,6 +151,7 @@ main{padding-top:18px;padding-bottom:max(60px,calc(env(safe-area-inset-bottom,0p
  <p class="prog" id="prog"></p>
  <div class="pbar"><i id="pbar"></i></div>
  <div class="perfect" id="perf"></div>
+ <div class="rem" id="remB" hidden></div>
  <div id="groups"></div>
  <div class="btns" id="editBar" hidden><button class="btn" id="editTasks" type="button" data-t="editTasks">✏️ Modifier les missions</button></div>
 </section>
@@ -193,6 +202,7 @@ main{padding-top:18px;padding-bottom:max(60px,calc(env(safe-area-inset-bottom,0p
 .mg .nmw{display:flex;align-items:center;gap:6px;min-width:0}
 .mg input.nm{width:100%;min-width:0;flex:1}
 .mg input{width:76px;font-size:16px;min-height:40px;border-radius:10px;border:2px solid var(--line);background:var(--bg);padding:0 8px}
+.mg input[type=number]{width:58px}
 .mg button{width:40px;min-height:40px;border-radius:10px;background:var(--bg);border:2px solid var(--line);font-weight:700}
 .kbar{display:flex;gap:8px;flex-wrap:wrap;padding-top:12px}
 .kbar button{border-radius:999px;padding:0 14px;background:var(--soft);border:2px solid var(--line);font-weight:700}
@@ -232,6 +242,10 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px
   <p style="margin:6px 0 0;color:var(--muted);font-size:15px" data-t="kidCodeHelp">Code de l'enfant : 4 chiffres. Vide = pas de code.</p>
   <div class="f" style="margin-top:12px"><label for="secSel" data-t="secL" style="font-weight:700">Missions secrètes par jour</label><select id="secSel"><option value="0">0</option><option value="1">1</option><option value="2">2</option></select></div>
   <p style="margin:6px 0 0;color:var(--muted);font-size:15px" data-t="secHelp"></p>
+  <h4 data-t="remT">⏰ Rappels</h4>
+  <label class="chk" style="margin-top:0"><input type="checkbox" id="remOn"> <span data-t="remOnL">Afficher les rappels dans l'appli</span></label>
+  <div class="f"><label for="remM" style="font-weight:700">☀️</label><input id="remM" type="time" style="flex:1 1 90px"><label for="remA" style="font-weight:700">🎒</label><input id="remA" type="time" style="flex:1 1 90px"><label for="remS" style="font-weight:700">🌙</label><input id="remS" type="time" style="flex:1 1 90px"></div>
+  <p style="margin:6px 0 0;color:var(--muted);font-size:15px" data-t="remHelp"></p>
   <p style="margin:6px 0 0;font-size:15px;font-weight:700" id="secStat"></p>
   <label class="chk"><input type="checkbox" id="shKid"> <span data-t="shKid">Voit les tâches de la maison</span></label>
   <div class="btns"><button class="btn alt" id="kidDel" type="button" data-t="kidDel">Supprimer ce profil</button></div>
@@ -239,6 +253,7 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px
   <div class="f"><select id="adjSign" aria-label="+/-"><option value="1">+</option><option value="-1">−</option></select><select id="adjAmt" aria-label="Points"></select><input id="adjWhy" maxlength="60" data-tp="whyP"><button class="btn" id="adjGo" type="button" data-t="add">Valider</button></div>
   <ul id="adjL"></ul>
   <details class="acc"><summary id="sumT">Missions</summary>
+  <p id="remAcq" style="margin:8px 0 0;font-size:15px;font-weight:700" hidden></p>
   <ul class="mg" id="mgT"></ul>
   <h4 data-t="newT">Nouvelle mission</h4>
   <div class="f"><button class="emo" id="ntE" type="button" data-emo="ntE">⭐</button><input id="ntN" maxlength="50" data-tp="nameP"><input id="ntP" type="number" min="1" max="50" value="1" style="flex:0 1 80px"><select id="ntG"></select><button class="btn" id="ntAdd" type="button" data-t="addBtn">Ajouter</button></div>
@@ -299,6 +314,16 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:2px
   <h3 data-t="rsQ">Tout remettre à zéro ?</h3>
   <p style="margin:0" data-t="rsQ2">Le bocal repart à 0 étoile. Tu pourras annuler juste après.</p>
   <div class="f"><button class="btn alt" id="rsNo" type="button" data-t="cancel">Annuler</button><button class="btn" id="rsYes" type="button" style="background:#b3261e" data-t="rsBtn">Tout remettre à zéro</button></div>
+ </div>
+</div>
+<div class="ov" id="remOv" hidden>
+ <div class="dlg">
+  <h3 id="remH"></h3>
+  <p id="remInfo" style="margin:0;color:var(--muted);font-size:15px"></p>
+  <input id="remTi" class="tm" type="time" aria-label="⏰">
+  <div class="days" id="remD"></div>
+  <div class="f"><button class="btn alt" id="remGrp" type="button" data-t="remGrp">Heure du moment</button><button class="btn alt" id="remOff" type="button" data-t="remOff">Pas de rappel</button></div>
+  <div class="f"><button class="btn alt" id="remX" type="button" data-t="cancel">Annuler</button><button class="btn" id="remOk" type="button" data-t="save">Enregistrer</button></div>
  </div>
 </div>
 <div class="ov" id="askOv" hidden>
@@ -481,6 +506,16 @@ sumS:n=>`🏠 House chores (${n})`,sCoefL:'House chore bonus',sCheckL:'A parent 
 sHelp:"These chores belong to the whole family. The first child who taps “I'll do it” takes it. Stars are multiplied by the bonus, plus 1 initiative star if the child takes it without being assigned.",shKid:'Sees house chores',sDoneT:'Well done, thanks for helping the house!',
 secL:'🤫 Secret missions per day',secHelp:'Each day, missions the child already knows well are hidden: they must remember them alone. Done = stars ×2. Forgotten = nothing lost.',secT:'Secret missions',secSub:'remember it yourself!',secCard:i=>`Secret mission #${i}`,secCardP:'Do you know what it is? Do it, then reveal it.',secRev:'Reveal',secQ:'Your secret mission was:',secDid:p=>`Yes, I did it! +${p} ⭐`,secNot:'Not yet',secWin:'Well done, you remembered! Stars ×2',secMiss:'No worries, it is now in your list.',secTag:'🤫 secret',secOk:'×2 memory',
 secStat:(ok,n)=>`Last 14 days: ${ok} / ${n} secret missions done`,secNone:'No secret missions in the last 14 days yet.',secUp:' · Over 80%: you could move to 2 per day.',secDown:' · Many forgotten: you could go back to 1 per day.'});
+// Strings for in-app reminders
+Object.assign(T.fr,{remT:'⏰ Rappels',remOnL:"Afficher les rappels dans l'appli",remHelp:"Chaque mission du matin, d'après l'école et du soir reçoit l'heure de son moment. Touche ⏰ dans la liste des missions pour une heure ou des jours précis. Les rappels s'affichent quand l'appli est ouverte (pas de notification quand elle est fermée).",
+remNow:"⏰ C'est l'heure :",remNext:at=>`⏰ Prochain rappel à ${at} :`,remDlg:x=>`⏰ ${x}`,remGrp:'Heure du moment',remOff:'Pas de rappel',remInfoGrp:at=>at?`Heure du moment : ${at}`:'Pas d\'heure pour ce moment.',remIsOff:'Rappel désactivé pour cette mission.',
+remStreak:n=>`${n} jour${n>1?'s':''} de suite faite avant le rappel.`,remGot:n=>`✨ Faite ${n} jours de suite avant le rappel : habitude acquise ! Tu peux retirer le rappel ou en faire une mission secrète.`,remAcq:l=>`✨ Habitudes acquises (7 jours de suite avant le rappel) : ${l}. Tu peux retirer leur rappel (⏰) ou les passer en missions secrètes.`,remNoDay:'Choisis au moins un jour'});
+Object.assign(T.he,{remT:'⏰ תזכורות',remOnL:'להציג תזכורות באפליקציה',remHelp:'כל משימה של הבוקר, של אחרי בית הספר ושל הערב מקבלת את השעה של הזמן שלה. לוחצים ⏰ ברשימת המשימות כדי לקבוע שעה או ימים מסוימים. התזכורות מופיעות כשהאפליקציה פתוחה (אין התראה כשהיא סגורה).',
+remNow:'⏰ הגיע הזמן:',remNext:at=>`⏰ התזכורת הבאה ב-${at}:`,remDlg:x=>`⏰ ${x}`,remGrp:'השעה של הזמן',remOff:'בלי תזכורת',remInfoGrp:at=>at?`השעה של הזמן: ${at}`:'אין שעה לזמן הזה.',remIsOff:'התזכורת כבויה למשימה הזאת.',
+remStreak:n=>`${n} ימים ברצף לפני התזכורת.`,remGot:n=>`✨ נעשתה ${n} ימים ברצף לפני התזכורת: ההרגל נרכש! אפשר להוריד את התזכורת או להפוך אותה למשימה סודית.`,remAcq:l=>`✨ הרגלים שנרכשו (7 ימים ברצף לפני התזכורת): ${l}. אפשר להוריד את התזכורת (⏰) או להפוך אותם למשימות סודיות.`,remNoDay:'צריך לבחור לפחות יום אחד'});
+Object.assign(T.en,{remT:'⏰ Reminders',remOnL:'Show reminders in the app',remHelp:'Each morning, after-school and evening mission gets the time of its part of the day. Tap ⏰ in the mission list for a specific time or days. Reminders show while the app is open (no notification when it is closed).',
+remNow:"⏰ It's time:",remNext:at=>`⏰ Next reminder at ${at}:`,remDlg:x=>`⏰ ${x}`,remGrp:'Part-of-day time',remOff:'No reminder',remInfoGrp:at=>at?`Part-of-day time: ${at}`:'No time for this part of the day.',remIsOff:'Reminder turned off for this mission.',
+remStreak:n=>`Done ${n} day${n>1?'s':''} in a row before the reminder.`,remGot:n=>`✨ Done ${n} days in a row before the reminder: habit acquired! You can remove the reminder or make it a secret mission.`,remAcq:l=>`✨ Acquired habits (7 days in a row before the reminder): ${l}. You can remove their reminder (⏰) or turn them into secret missions.`,remNoDay:'Pick at least one day'});
 // Default house chores shared by the whole family
 const DEF_S=[
  {id:'h1',e:'🍽️',p:2,fr:'Vider le lave-vaisselle',he:'לפרוק את המדיח',en:'Empty the dishwasher'},
@@ -553,6 +588,18 @@ function sharedAct(e){
  if((id=g('data-sno'))&&dad){const st=sd[id];if(!st)return true;const o={k:st.k,st:'c'};if(st.asg)o.asg=1;setSd(k,id,o);return true}
  return false;
 }
+/* in-app reminders: S.cfg.rem = { on, m, a, s } part-of-day times; task.rt = "HH:MM" | "off" | undefined (part-of-day time),
+   task.rd = weekdays (0 = Sunday) or undefined for every day; S.days[k].early[taskId] = 1 when done before its reminder time */
+const DEF_REM={m:'07:30',a:'16:30',s:'19:30'};
+const remCfg=()=>Object.assign({on:true},DEF_REM,S.cfg.rem||{});
+const hm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+function remTime(t,k,ignoreOn){const c=remCfg();if((!c.on&&!ignoreOn)||!t||t.rt==='off')return null;if(Array.isArray(t.rd)&&!t.rd.includes(fromKey(k).getDay()))return null;if(t.rt)return t.rt;return ['m','a','s'].includes(t.g)&&c[t.g]?c[t.g]:null}
+// Pending reminders for a day: due = time passed and not done; next = later today. Hidden secret missions are never shown.
+function remState(k){const d=S.days[k]||{},dn=d.done||{},now=hm(new Date()),rv=d.rev||{};
+ const xs=TASKS.filter(t=>!dn[t.id]&&!(isSec(d,t.id)&&!rv[t.id])).map(t=>({t,at:remTime(t,k)})).filter(x=>x.at).sort((a,b)=>a.at<b.at?-1:a.at>b.at?1:0);
+ return {due:xs.filter(x=>x.at<=now),next:xs.filter(x=>x.at>now)}}
+// Consecutive past days (from yesterday) the task was done before its reminder; days without a reminder are skipped
+function remStreak(id){const t=TASKS.find(x=>x.id===id);if(!t)return 0;let n=0;const x=new Date();for(let i=0;i<60;i++){x.setDate(x.getDate()-1);const k=key(x);if(!remTime(t,k,true))continue;const d=S.days[k];if(d&&d.early&&d.early[id])n++;else break}return n}
 /* secret missions: S.days[k].sec = hidden task ids, .secN = setting used, .rev = { <taskId>: "ok"|"miss" } */
 const secEligible=()=>TASKS.filter(t=>t.g!=='b'&&!t.dad);
 function ensureSecret(k){
@@ -564,7 +611,7 @@ function ensureSecret(k){
  // Prefer tasks the child already does regularly (at least 4 of the last 7 days)
  const base=fromKey(k),score=t=>{let c=0;for(let i=1;i<=7;i++){const x=new Date(base);x.setDate(x.getDate()-i);const dd=S.days[key(x)];if(dd&&dd.done&&dd.done[t.id])c++}return c};
  const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
- const good=shuffle(pool.filter(t=>score(t)>=4)),rest=shuffle(pool.filter(t=>score(t)<4));
+ const ok=t=>score(t)>=4||remStreak(t.id)>=7,good=shuffle(pool.filter(ok)),rest=shuffle(pool.filter(t=>!ok(t)));
  const sec=[...good,...rest].slice(0,Math.min(n,Math.max(0,pool.length-1))).map(t=>t.id);
  S.days[k]={...(d||{id:k,done:{}}),id:k,sec,secN:n,rev:{}};lsSave();
 }
@@ -591,7 +638,7 @@ function lsLoad(){
  if(!G.kids[G.cur])G.cur=G.order[0];
  S=Object.assign(blank(),G.kids[G.cur]);}
 function lsSave(){G.kids[G.cur]=S;try{localStorage.setItem(LS2,JSON.stringify(G))}catch(e){}}
-function useKid(id){if(!G.kids[id])return;G.kids[G.cur]=S;G.cur=id;S=Object.assign(blank(),G.kids[id]);lsSave();viewKey=key(new Date());render();window.scrollTo(0,0)}
+function useKid(id){if(!G.kids[id])return;G.kids[G.cur]=S;G.cur=id;S=Object.assign(blank(),G.kids[id]);lsSave();viewKey=key(new Date());render();if(typeof remTick==='function')remTick(true);window.scrollTo(0,0)}
 const kname=id=>(G.kids[id]&&G.kids[id].cfg.name)||L().name0;
 const kav=id=>(G.kids[id]&&G.kids[id].cfg.av)||'🙂';
 const queue={};
@@ -668,6 +715,10 @@ function render(){
  $('pbar').style.width=ndone/ess().length*100+'%';
  $('perf').textContent=ndone===ess().length?'🎉 '+t.perfect:t.perfHint(ess().length-ndone);
  $('perf').style.background=ndone===ess().length?'':'var(--soft)';$('perf').style.color=ndone===ess().length?'':'var(--ink)';
+ const nowHm=hm(new Date());
+ {const rb=$('remB');rb.hidden=true;if(viewKey===tk){const r=remState(tk),li=a=>a.map(x=>x.t.e+' '+nm(x.t)).join(' · ');
+  if(r.due.length){rb.className='rem';rb.textContent=t.remNow+' '+li(r.due);rb.hidden=false}
+  else if(r.next.length){const at=r.next[0].at;rb.className='rem next';rb.textContent=t.remNext(at)+' '+li(r.next.filter(x=>x.at===at));rb.hidden=false}}}
  let secH='';
  if(!dad&&sec.length){
   secH=`<div class="grp"><h3>🤫 ${esc(t.secT)}<small>${esc(t.secSub)}</small></h3><div class="grid">`+sec.map((id,i)=>{const x=TASKS.find(y=>y.id===id);
@@ -675,7 +726,9 @@ function render(){
    if(!rev[id])return `<div class="task sec sh"><span class="e">🤫</span><span class="l">${esc(t.secCard(i+1))}<small>${esc(t.secCardP)}</small></span><span class="p">+${x.p*2} ⭐</span><div class="acts"><button type="button" class="btn" data-srev="${esc(id)}">${esc(t.secRev)}</button></div></div>`;
    return ''}).join('')+`</div></div>`}
  $('groups').innerHTML=secH+Object.entries(GR).map(([g,[lab,ic]])=>{const xs=TASKS.filter(x=>x.g===g&&!hidden(x.id));if(!xs.length)return '';return `<div class="grp"><h3>${ic} ${esc(t[lab])}${g==='b'?`<small>${esc(t.gbSub)}</small>`:''}</h3><div class="grid">`+
-  xs.map(x=>{const on=!!dn[x.id],lk=x.dad&&!dad,s=sec.includes(x.id),p=on?(Number(dn[x.id])||x.p):(s&&rev[x.id]!=='miss'?x.p*2:x.p);return `<button type="button" class="task${lk?' lk':''}" data-task="${x.id}" aria-pressed="${on}"><span class="e">${x.e}</span><span class="l">${esc(nm(x))}${s?`<span class="tag">${esc(t.secTag)}</span>`:''}${x.dad?`<small>🔒 ${esc(t.check)}</small>`:''}</span><span class="p">+${p} ⭐</span><span class="ck">${on?'✓':''}</span></button>`}).join('')+`</div></div>`}).join('')+sharedHtml(t);
+  xs.map(x=>{const on=!!dn[x.id],lk=x.dad&&!dad,s=sec.includes(x.id),p=on?(Number(dn[x.id])||x.p):(s&&rev[x.id]!=='miss'?x.p*2:x.p);
+   const at=on||(s&&!dad&&!rev[x.id])?null:remTime(x,viewKey),late=at&&viewKey===tk&&at<=nowHm;
+   return `<button type="button" class="task${lk?' lk':''}${late?' late':''}" data-task="${x.id}" aria-pressed="${on}"><span class="e">${x.e}</span><span class="l">${esc(nm(x))}${s?`<span class="tag">${esc(t.secTag)}</span>`:''}${at?`<small class="rt">⏰ ${esc(at)}</small>`:''}${x.dad?`<small>🔒 ${esc(t.check)}</small>`:''}</span><span class="p">+${p} ⭐</span><span class="ck">${on?'✓':''}</span></button>`}).join('')+`</div></div>`}).join('')+sharedHtml(t);
  $('editBar').hidden=!dad;
 
  /* shop */
@@ -689,8 +742,9 @@ function render(){
  $('settings').hidden=!dad;
  if(dad){
   $('sumT').textContent=t.sumT(TASKS.length);$('sumR').textContent=t.sumR(REW.length);
-  $('mgT').innerHTML=Object.entries(GR).map(([g,[lab]])=>{const xs=TASKS.filter(x=>x.g===g);return xs.length?`<li style="border:0;padding-top:12px"><b style="color:var(--hot)">${esc(t[lab])}</b></li>`+xs.map(x=>`<li><span class="nmw">${esc(x.e||'')} <input class="nm" maxlength="50" value="${esc(nm(x))}" data-tn="${esc(x.id)}" aria-label="${esc(t.nameP)}"></span><input type="number" min="1" max="50" value="${Number(x.p)||1}" data-pt="${esc(x.id)}" aria-label="${esc(t.ptsP)}"><button type="button" data-delt="${esc(x.id)}" aria-label="${esc(t.delBtn)}">✕</button></li>`).join(''):''}).join('');
+  $('mgT').innerHTML=Object.entries(GR).map(([g,[lab]])=>{const xs=TASKS.filter(x=>x.g===g);return xs.length?`<li style="border:0;padding-top:12px"><b style="color:var(--hot)">${esc(t[lab])}</b></li>`+xs.map(x=>`<li><span class="nmw">${esc(x.e||'')} <input class="nm" maxlength="50" value="${esc(nm(x))}" data-tn="${esc(x.id)}" aria-label="${esc(t.nameP)}"></span><input type="number" min="1" max="50" value="${Number(x.p)||1}" data-pt="${esc(x.id)}" aria-label="${esc(t.ptsP)}"><button type="button" data-rem="${esc(x.id)}" aria-label="${esc(t.remT)}" title="${esc(remTime(x,tk,true)||t.remOff)}" style="${x.rt==='off'?'opacity:.4':''}">${remStreak(x.id)>=7?'✨':'⏰'}</button><button type="button" data-delt="${esc(x.id)}" aria-label="${esc(t.delBtn)}">✕</button></li>`).join(''):''}).join('');
   $('mgR').innerHTML=REW.map(x=>`<li><span class="nmw">${esc(x.e||'')} <input class="nm" maxlength="50" value="${esc(nm(x))}" data-rn="${esc(x.id)}" aria-label="${esc(t.nameP)}"></span><input type="number" min="1" max="9999" value="${Number(x.c)||1}" data-pc="${esc(x.id)}" aria-label="${esc(t.costP)}"><button type="button" data-delr="${esc(x.id)}" aria-label="${esc(t.delBtn)}">✕</button></li>`).join('');
+  {const acq=TASKS.filter(x=>remTime(x,tk)&&remStreak(x.id)>=7);$('remAcq').hidden=!acq.length;$('remAcq').textContent=acq.length?t.remAcq(acq.map(x=>x.e+' '+nm(x)).join(', ')):''}
   $('sumS').textContent=t.sumS(SHARED().length);$('coefSel').value=String(coef());$('sCheck').checked=sCheck();
   $('mgS').innerHTML=SHARED().map(x=>`<li><span class="nmw">${esc(x.e||'')} <input class="nm" maxlength="50" value="${esc(nm(x))}" data-sn="${esc(x.id)}" aria-label="${esc(t.nameP)}"></span><input type="number" min="1" max="50" value="${Number(x.p)||1}" data-sp="${esc(x.id)}" aria-label="${esc(t.ptsP)}"><button type="button" data-dels="${esc(x.id)}" aria-label="${esc(t.delBtn)}">✕</button></li>`).join('');
   {const st=secStats();$('secStat').textContent=st.n?t.secStat(st.ok,st.n)+(st.n>=7&&st.ok/st.n>=.8&&(Number(S.cfg.secret)||0)<2?t.secUp:st.n>=7&&st.ok/st.n<.4&&(Number(S.cfg.secret)||0)>1?t.secDown:''):((Number(S.cfg.secret)||0)?t.secNone:'')}
@@ -738,7 +792,9 @@ function toggle(id,el){
  if(done[id]){delete done[id];if(s&&dad)rev[id]='miss'}
  else if(s&&rev[id]!=='miss'){done[id]=x.p*2;rev[id]='ok'}
  else done[id]=x.p;
- if(!put('days/'+k,{...cur,id:k,done,rev}))return;
+ const early={...(cur.early||{})};
+ if(done[id]){const at=remTime(x,k,true);if(at&&k===key(new Date())&&hm(new Date())<at)early[id]=1}else delete early[id];
+ if(!put('days/'+k,{...cur,id:k,done,rev,early}))return;
  if(done[id]){
   const card=document.querySelector(`[data-task="${id}"]`);
   if(card){const f=document.createElement('span');f.className='fly';f.textContent='+'+done[id]+' ⭐';card.appendChild(f);setTimeout(()=>f.remove(),900)}
@@ -784,7 +840,9 @@ const bracketOf=a=>a<6?'3-5':a<9?'6-8':a<13?'9-12':a<16?'13-15':'16-18';
 const applyAge=a=>{const o={...S.cfg,age:a},pr=preset(a);delete o.tasks;delete o.rews;if(pr.tasks){o.tasks=pr.tasks;o.rews=pr.rews}put('state/config',o);fillProf();render()};
 function checkAge(){const a=ageOf(S.cfg.birth);if(a===null)return;const br=bracketOf(a),cur=S.cfg.age||'6-8';if(br===cur||S.cfg.ageNote===br)return;
  ask(L().ageNew(S.cfg.name||'',L().ages[br]),L().ageChgP,L().ageY,()=>applyAge(br),L().ageKeep);S.cfg.ageNote=br;lsSave()}
-function fillProf(){$('birth').value=S.cfg.birth||'';{const a=ageOf(S.cfg.birth);$('ageNow').textContent=a===null?'':L().ageYears(a)}$('ageSel').innerHTML=Object.entries(L().ages).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');$('ageSel').value=S.cfg.age||'6-8';$('nameIn').value=S.cfg.name||'';$('kidCode').value=S.cfg.code||'';$('avBtn').textContent=S.cfg.av||'🙂';$('secSel').value=String(Number(S.cfg.secret)||0);$('shKid').checked=shOn(S.cfg)}
+function fillProf(){$('birth').value=S.cfg.birth||'';{const a=ageOf(S.cfg.birth);$('ageNow').textContent=a===null?'':L().ageYears(a)}$('ageSel').innerHTML=Object.entries(L().ages).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');$('ageSel').value=S.cfg.age||'6-8';$('nameIn').value=S.cfg.name||'';$('kidCode').value=S.cfg.code||'';$('avBtn').textContent=S.cfg.av||'🙂';$('secSel').value=String(Number(S.cfg.secret)||0);$('shKid').checked=shOn(S.cfg);{const c=remCfg();$('remOn').checked=c.on;$('remM').value=c.m||'';$('remA').value=c.a||'';$('remS').value=c.s||''}}
+const saveRem=()=>{if(put('state/config',{...S.cfg,rem:{on:$('remOn').checked,m:$('remM').value,a:$('remA').value,s:$('remS').value}}))toast(L().saved)};
+for(const i of ['remOn','remM','remA','remS'])$(i).onchange=saveRem;
 $('secSel').onchange=()=>{if(put('state/config',{...S.cfg,secret:Number($('secSel').value)||0}))toast(L().saved)};
 $('shKid').onchange=()=>{if(put('state/config',{...S.cfg,sh:$('shKid').checked}))toast(L().saved)};
 $('coefSel').onchange=()=>{G.coef=Number($('coefSel').value)||1.5;lsSave();render();toast(L().saved)};
@@ -844,7 +902,41 @@ document.addEventListener('click',e=>{if($('onb').hidden)return;
  if(e.target.closest('#obGo')){if(!onbAddKid(true))return;onbFinish();return}
 });
 render();
-mode='local';lsLoad();loaded=true;clearTimeout(slowT);render();if(!G.setup)startOnb();else showWho();try{history.scrollRestoration='manual'}catch(e){}window.scrollTo(0,0);
+/* reminder dialog (parent) */
+let remEd=null;
+function remDraw(){const t=L(),x=TASKS.find(y=>y.id===remEd.id);if(!x)return;
+ const fmt=new Intl.DateTimeFormat(t.locale,{weekday:'narrow'}),sun=new Date(2024,0,7);
+ $('remD').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=new Date(sun);d.setDate(7+i);return `<button type="button" data-rd="${i}" aria-pressed="${remEd.rd.has(i)}">${esc(fmt.format(d))}</button>`}).join('');
+ const n=remStreak(x.id),c=remCfg(),grp=['m','a','s'].includes(x.g)?c[x.g]:'';
+ $('remInfo').textContent=[remEd.rt==='off'?t.remIsOff:t.remInfoGrp(grp),n>=7?t.remGot(n):n?t.remStreak(n):''].filter(Boolean).join(' ')}
+function openRem(id){const x=TASKS.find(y=>y.id===id);if(!x)return;const c=remCfg();
+ remEd={id,rt:x.rt,rd:new Set(Array.isArray(x.rd)?x.rd:[0,1,2,3,4,5,6])};
+ $('remH').textContent=L().remDlg(x.e+' '+nm(x));
+ $('remTi').value=x.rt&&x.rt!=='off'?x.rt:(['m','a','s'].includes(x.g)?c[x.g]||'':'');
+ remDraw();$('remOv').hidden=false}
+function saveRemTask(rt){if(!remEd)return;if(!remEd.rd.size){toast(L().remNoDay);return}
+ const rd=[...remEd.rd].sort();const id=remEd.id;
+ saveT(TASKS.map(x=>{if(x.id!==id)return x;const o={...x};delete o.rt;delete o.rd;if(rt)o.rt=rt;if(rd.length<7)o.rd=rd;return o}));
+ $('remOv').hidden=true;remEd=null;toast(L().saved)}
+document.addEventListener('click',e=>{
+ const rb=e.target.closest('[data-rem]');if(rb&&dad){openRem(rb.dataset.rem);return}
+ const rd=e.target.closest('[data-rd]');if(rd&&remEd){const i=Number(rd.dataset.rd);if(remEd.rd.has(i))remEd.rd.delete(i);else remEd.rd.add(i);remDraw()}});
+$('remX').onclick=()=>{$('remOv').hidden=true;remEd=null};
+$('remOff').onclick=()=>saveRemTask('off');
+$('remGrp').onclick=()=>saveRemTask(null);
+$('remOk').onclick=()=>{const v=$('remTi').value;if(!v){saveRemTask('off');return}const x=TASKS.find(y=>y.id===remEd.id),c=remCfg();
+ // Keep "part-of-day time" when the chosen time equals it, so changing the part-of-day time still applies
+ saveRemTask(x&&['m','a','s'].includes(x.g)&&c[x.g]===v&&!x.rt?null:v)};
+/* reminder ticker: refresh the Today screen and pop a toast when a reminder time is reached while the app is open */
+const remSeen={};
+function remTick(silent){if(!loaded||!G.setup)return;const tk=key(new Date()),r=remState(tk),fresh=r.due.filter(x=>!remSeen[G.cur+tk+x.t.id]);
+ for(const x of r.due)remSeen[G.cur+tk+x.t.id]=1;
+ const busy=document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+ if(tab==='today'&&!busy&&!document.hidden)render();
+ if(!silent&&fresh.length&&!document.hidden&&$('whoOv').hidden)toast('⏰ '+fresh.map(x=>x.t.e+' '+nm(x.t)).join(' · '))}
+setInterval(()=>remTick(false),30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)remTick(true)});
+mode='local';lsLoad();loaded=true;clearTimeout(slowT);render();if(!G.setup)startOnb();else showWho();remTick(true);try{history.scrollRestoration='manual'}catch(e){}window.scrollTo(0,0);
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update())}catch(e){}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const saveT=a=>put('state/config',{...S.cfg,tasks:a});
